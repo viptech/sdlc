@@ -65,10 +65,18 @@ test/                         mirrors src/, plus e2e/, integration/, helpers/ an
 
 **Input**
 
-- Every input (body, query, path parameters) has a DTO with `class-validator`. No `any`.
-- One `ValidationPipe` for the whole app with `whitelist`, `forbidNonWhitelisted` and `transform`: extra fields are
-  refused, not silently dropped.
-- `limit` of a list has an upper bound (`@Max`), normally 100.
+- Every input (body, query, path parameters) is checked at the edge. No `any`. One global pipe for the whole app, and an
+  app has one way of doing it, never two:
+  - **A new app (Nest 12 or later): Zod schemas** in `dto/`, passed as `@Body({ schema })`, `@Query({ schema })`,
+    `@Param('id', { schema })`, with `StandardSchemaValidationPipe`. Types come from `z.infer`, and Swagger is built from
+    the same schemas (Zod 4.2 or later).
+  - **An app that already uses `class-validator` keeps it:** `ValidationPipe` with `whitelist`, `forbidNonWhitelisted` and
+    `transform`.
+- If a package shares schemas with the frontend, the API uses those schemas and does not describe the same input again.
+- **A forgotten schema means no check at all:** `StandardSchemaValidationPipe` lets the data through silently. Extend it so
+  that a body, query or path parameter without a schema is an error, and cover this with a test.
+- In a new API extra fields are refused, not silently dropped: `z.strictObject`.
+- `limit` of a list has an upper bound, normally 100.
 - The client never sends what the server decides: author, role, price, status. The author comes from the session.
 
 **Responses**
@@ -83,7 +91,9 @@ test/                         mirrors src/, plus e2e/, integration/, helpers/ an
 - Services throw Nest HTTP exceptions with a clear message. One global filter gives every error the same shape:
   `{ statusCode, message, fields? }`.
 - Failed validation is 422 with `fields: { "<field>": "<message>" }`, built in the pipe's `exceptionFactory`; nested fields
-  use a path such as `items.0.price`.
+  use a path such as `items.0.price`. An issue of a single `@Param` or `@Query` value has an empty path: put in the name.
+- **When an existing API is rewritten, its status codes, error shape and treatment of extra fields stay as they are.** The
+  clients rely on them, so they win over this file. Record them before the rewrite.
 - For an unexpected error the client gets a general text; the details go only to the log.
 - **`catch` does not change what the error means.** A known exception goes on as it is. "Not found" is thrown for a missing
   record, not for any failure.
@@ -103,6 +113,9 @@ test/                         mirrors src/, plus e2e/, integration/, helpers/ an
 
 - TypeScript `strict` in a new app. No new `any`, `@ts-ignore` or `as` that hides a mismatch.
 - The linter reports a forgotten `await` as an error: `no-floating-promises`, and `return-await` with `in-try-catch`.
+- **Everything that runs the code must emit decorator metadata** (`emitDecoratorMetadata` with `tsc` or SWC): dev mode,
+  tests and the production build. `tsx` and `esbuild` do not: injection by type breaks, and Swagger silently loses the
+  fields.
 - Constructor injection. Request scope only with a reason: it spreads to everything that depends on it.
 - Files are kebab-case with their role: `order-number.service.ts`.
 
@@ -265,7 +278,7 @@ what is written here about versions and defaults may be out of date.
 - `--no-observe`: otherwise the generator can add `@nestjs/observe`, which sends logs and errors to an outside service once
   it is connected. Monitoring is the person's decision.
 - PostgreSQL with Prisma, repositories in every module that works with the database.
-- `class-validator` for DTOs, because Swagger describes the same classes. Zod for the configuration.
+- Zod for the input, through `StandardSchemaValidationPipe`, and for the configuration.
 - The linter the generator installs, with a forgotten `await` (see Code) and `any` as errors. Check that the rules work: a
   deliberate mistake must fail.
 - helmet, and `@nestjs/throttler` at least on the login.
