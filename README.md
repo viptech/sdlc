@@ -77,6 +77,6 @@ claude plugin eval ./plugins/sdlc --allow-tools Write Edit
 
 Eval запускає справжні сесії Claude і витрачає ваш ліміт. Дизайн плагіна: [`docs/superpowers/specs`](docs/superpowers/specs).
 
-## Джерела
+## Ліцензія
 
-Запозичення перелічені в [`NOTICE`](plugins/sdlc/NOTICE).
+[MIT](LICENSE). Запозичення з інших проєктів перелічені в [`NOTICE`](plugins/sdlc/NOTICE).
