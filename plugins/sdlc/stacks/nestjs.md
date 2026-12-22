@@ -5,54 +5,271 @@ The repository's own conventions win over this file. Read the installed versions
 ## Look for
 
 - `nest-cli.json`: one app, or a monorepo with `apps/` and `libs/`.
-- The ORM (TypeORM, Prisma, Mongoose), its version, and where migrations live.
+- The ORM, its version, and where migrations live.
 - What `main.ts` and `APP_*` providers set globally: pipes, guards, filters, interceptors, prefix, versioning.
-- How access is checked, and whether routes are closed or open by default.
-- The test runner. New CommonJS projects come with Jest and new ESM ones with Vitest, so read it, never assume.
+- How access is checked: in the service or on a gateway before it, and whether routes are closed or open by default.
+- Where the configuration is read, and the shape of errors and lists: clients already depend on it.
+- Whether there is a worker, queues or scheduled jobs, and how many instances run.
+- The test runner and the linter, whether they really run, and **which database the tests use**. Check this before the
+  first run.
+- ESM or CommonJS: in ESM, relative imports end in `.js`.
+
+## Structure
+
+An existing app keeps its own layout. A new one starts with this, creating a folder only when there is something for it:
+
+```
+src/
+  main.ts                     starts the API
+  worker-main.ts              starts the worker, if there are queues
+  app.module.ts               joins the modules
+  worker/worker.module.ts     the modules the worker needs
+  modules/
+    orders/                     one domain area, one module
+      orders.module.ts
+      orders.controller.ts        HTTP: route, DTO, access, a call to the service
+      orders.service.ts           business rules
+      orders.repository.ts        database queries only
+      orders.processor.ts         queue handler: only calls the service
+      use-cases/                  complex scenarios, one file each
+      dto/                        input
+      entities/                   shape of the response
+      utils/                      plain functions of this module only
+      items/                      a nested module, built the same way
+  integrations/<service>/     other systems: s3/, mail/; calls only
+  database/                   connections: prisma/, redis/
+  common/                     guards/ filters/ interceptors/ decorators/ pipes/ dto/
+  utils/<domain>/             shared plain functions: dates/, money/
+  config/                     the only place that reads process.env
+prisma/
+  schema.prisma               generator and datasource
+  models/<name>.prisma        models in separate files
+  migrations/  seeds/
+test/                         mirrors src/, plus e2e/, integration/, helpers/ and fixtures/
+```
+
+- **A request goes one way:** controller → service or use case → repository or integration. Every module that works with
+  the database has a repository, and only repositories run queries.
+- A module does not read another module's tables: it calls that module's service. Export only what others really use.
+- A use case appears when a scenario has several steps or touches several modules. Simple actions stay in the service.
+- Split a file by meaning. Past about 300 lines, look for the part that has its own job.
+- An interface with an injection token only when there are two implementations, such as local files and S3.
+- Something moves to a shared folder when a second module needs it, not before.
+- `@Global()` only for infrastructure such as the database. Other dependencies are visible in `imports`.
+- Untangle a circular import by moving the shared part; `forwardRef` is the last resort.
+- The `prisma/` folder above is for Prisma 7: point `schema` in `prisma.config.ts` at the folder, not at one file, and keep
+  `schema.prisma` with the generator at its top, beside `migrations/`. Prisma 8 is set up differently: follow its own
+  documentation, and keep the client in `database/` and the queries in repositories.
+
+## HTTP
+
+**Input**
+
+- Every input (body, query, path parameters) has a DTO with `class-validator`. No `any`.
+- One `ValidationPipe` for the whole app with `whitelist`, `forbidNonWhitelisted` and `transform`: extra fields are
+  refused, not silently dropped.
+- `limit` of a list has an upper bound (`@Max`), normally 100.
+- The client never sends what the server decides: author, role, price, status. The author comes from the session.
+
+**Responses**
+
+- What goes out is an entity class built with `fromModel`, never a database row: no password hash or private field leaks.
+- All lists look the same: `{ data, pagination: { page, limit, total } }`.
+- Return data and let Nest respond. `@Res()` only for files and streams, with `passthrough: true` where it is enough.
+- Swagger describes requests and responses: the frontend takes the contract from it.
+
+**Errors**
+
+- Services throw Nest HTTP exceptions with a clear message. One global filter gives every error the same shape:
+  `{ statusCode, message, fields? }`.
+- Failed validation is 422 with `fields: { "<field>": "<message>" }`, built in the pipe's `exceptionFactory`; nested fields
+  use a path such as `items.0.price`.
+- For an unexpected error the client gets a general text; the details go only to the log.
+- **`catch` does not change what the error means.** A known exception goes on as it is. "Not found" is thrown for a missing
+  record, not for any failure.
+- **Inside `try`, always `return await`.** Without `await` the rejection skips the `catch`.
+- Database errors are translated in one place: a duplicate is 409, a missing record 404.
+
+**Access**
+
+- **Routes are closed by default** through `APP_GUARD`; open ones are marked `@Public()`. If a gateway checks the login
+  before the service, the project says so in writing.
+- Besides the login, check the owner: somebody else's id gives 404.
+- No login is 401, no permission is 403.
+- Global pipes, guards, filters and interceptors are registered with `APP_*` in a module, not in `main.ts`: they can inject
+  dependencies and also work in e2e tests.
 
 ## Code
 
-- One feature, one module. Export only what other modules use. Untangle a circular import by moving the shared part;
-  `forwardRef` is the last resort.
-- Controllers translate HTTP. Logic lives in services. No database calls from controllers.
+- TypeScript `strict` in a new app. No new `any`, `@ts-ignore` or `as` that hides a mismatch.
+- The linter reports a forgotten `await` as an error: `no-floating-promises`, and `return-await` with `in-try-catch`.
 - Constructor injection. Request scope only with a reason: it spreads to everything that depends on it.
-- Every input has a DTO with validation. Check that the global `ValidationPipe` uses `whitelist: true`, because otherwise
-  undeclared fields pass through; `forbidNonWhitelisted: true` rejects them; `transform: true` gives real types.
-- `useGlobalGuards()` in `main.ts` cannot inject dependencies. `APP_GUARD` in a module can.
-- Return data and let Nest respond. With `@Res()`, use `passthrough: true`.
-- Throw Nest HTTP exceptions with a clear message and no internal details.
-- Read configuration the way the app does, not from `process.env` in random places.
+- Files are kebab-case with their role: `order-number.service.ts`.
+
+**Configuration**
+
+- Only `config/` reads `process.env`. It exports one typed object, and the rest of the code imports it.
+- Variables are checked with Zod at the start. If a required one is missing, the app does not start and names it. No
+  silent defaults such as `default-bucket`.
+- A new variable is added to `.env.example` in the same change, without a real value.
+
+**Logs**
+
+- Nest's `Logger`, no `console`. Log the request id and the entity id; never passwords, tokens or personal data.
 
 ## Data
 
-- Parameters, never string concatenation, in raw queries. No `$queryRawUnsafe` with user input.
-- Several writes that belong together share one transaction, and every call inside uses the transaction's client.
-- Lists have a limit. Relations are loaded with the query, not one by one in a loop.
-- Uniqueness and simultaneous writes are protected by the database, not by "check, then insert".
+**Queries**
+
+- Queries live only in repositories. A repository returns data and throws no HTTP exceptions.
+- Select only the needed fields, together with the relations: no queries in a loop.
+- Parameters, never string concatenation, in raw SQL. No `$queryRawUnsafe` with user input.
+- Filters and sorting of lists have indexes. The order is always unambiguous, for example date, then id.
+
+**Writes**
+
+- Several writes that belong together share one transaction. The service or use case opens it and passes `tx` to the
+  repository methods, and every call inside uses that `tx`.
+- No calls to other systems inside a transaction.
+- **The database protects simultaneous writes:** a unique key, an atomic `increment` or a lock, not "read, check, write".
+  A transaction alone does not prevent this. The same goes for running numbers: a number that starts again every year has
+  the year in it or in its unique key.
+- A repeated command creates no duplicate: a unique key or an `Idempotency-Key`.
+
+**Types**
+
+- **Money is a whole number of the smallest unit** (12550 for 125.50) together with the currency, in the database and in the
+  API, never `Float`. A 32-bit `Int` ends at about 21 million of the main unit; larger sums need `BigInt`, which has to be
+  converted for JSON. Rounding is done by one shared function.
+- Moments are `timestamptz`, a calendar day is `date`.
+- A fixed set of values, such as a status, is an enum, not a free string.
+
+**Migrations**
+
 - Never edit a migration that was already merged; add a new one. No `synchronize: true` outside tests.
-- A change to a table with data says what happens to the existing rows.
+- A change to a table with data says what happens to the existing rows. A column is dropped in a separate step, when no
+  running code reads it.
+
+## Outside the process
+
+**Other systems**
+
+- Every call has a timeout.
+- Repeat only temporary failures (network, 429, 5xx), a few times with a growing pause. A command that creates something is
+  repeated only with an idempotency key.
+- Check the answer of somebody else's API where it enters the app.
+
+**Queues and schedules**
+
+- Long work (import, export, mailing) runs in the worker. The API returns the task id at once.
+- A handler can safely run twice. `attempts` and `backoff` are set explicitly. After the last failure the task's status is
+  "failed", not "processing" for ever.
+- A scheduled job runs on one instance only: otherwise three copies of the service start it three times.
+- State that must not be lost is not kept in the memory of the process.
+
+**Life of the service**
+
+- `enableShutdownHooks()`: on stop, the service closes connections and finishes what it started.
+- `GET /health` answers whether the service is alive.
 
 ## Tests
 
-- Unit: `Test.createTestingModule`, replacing only what crosses the process boundary.
-- HTTP behaviour (validation, access, status codes): e2e over the real module. `main.ts` does not run in e2e tests, so
-  pipes and guards set there are missing unless the test applies the same setup.
-- Test the refusals too: no login, somebody else's object, invalid body, a missing record.
+**What to test how**
+
+- Plain functions: ordinary tests without Nest and mocks.
+- Services and use cases: `Test.createTestingModule`, replacing only repositories and integrations. Check the result and
+  the rules, not that a method was called with the same arguments.
+- Repositories: on a real database. A mocked ORM notices neither a wrong query nor a broken unique key.
+- HTTP: e2e over the real `AppModule` for validation, access, status codes and the shape of errors. What `main.ts` sets up
+  does not run there. A global guard that a test has to replace is registered with `useExisting`, not `useClass`.
+- **Integrations: against the real other system where that is possible** — its sandbox, a test account, or a container with
+  the same service. These tests are a separate suite with its own command, are visibly skipped when there is no access, and
+  never use production or real customers' data. Where it is not possible, replace the network with recorded real answers.
+  The other suites always replace integrations.
+- No tests like `should be defined`.
+
+**What must be covered**
+
+- Refusals: no login 401, no permission 403, somebody else's record 404, invalid body 422, a duplicate 409.
+- The response has no password or private fields.
+- Counters, balances and statuses: two simultaneous requests.
+- A queue handler that runs twice creates no duplicate.
+- What depends on the date: a fixed time, including the turn of the day and of the year.
+- A bug fix starts with a test that fails before the fix and passes after it.
+
+**Running**
+
+- **Tests never touch the working or the development database.** In a new app, Testcontainers starts a clean one with the
+  migrations applied and removes it afterwards.
+- Every test creates its own data and does not depend on the order.
+- Tests that did not run are reported as not run.
 
 ## Run and verify
 
-Start with the repository's script and its local services. Send the scenario's requests with `curl`, and check status,
-body and what was actually stored. Watch the log for errors: some dependency-injection mistakes show only at start.
+- Start with the repository's own script and its local services (database, Redis), and the worker if there are queues.
+- Send the scenario's requests with `curl`: check the status, the body and **what was actually stored**.
+- Watch the log for errors: some dependency-injection mistakes show only at start.
+- Try the awkward cases: no login and somebody else's id; an extra field in the body, `limit=100000`; the same request twice
+  in a row and two at once; the other system unavailable.
+- Apply the migrations to an empty database and to one with data.
+- Finish with a production build and start that build, not only the dev mode.
 
 ## Review
 
-- A new route without an access check, or one that trusts an id without checking the owner.
-- A DTO field that lets the client set a role, an owner or a price.
-- A response that returns the whole entity, with a password hash or private fields.
-- Secrets or personal data in logs. CORS open to everyone together with credentials.
-- A promise without `await`. An external call with no timeout. A queue handler that breaks when run twice.
+Use the sections above as the checklist. Look for these first:
+
+1. `return` without `await` inside `try`, or a forgotten `await`;
+2. a `catch` that changes what the error means or hides it;
+3. "read, check, write" without protection in the database, counters and numbers above all;
+4. several related writes without a transaction, or a query inside one that does not use its `tx`;
+5. a list without a limit, a query in a loop;
+6. money as a fraction, a moment without a time zone;
+7. an external call without a timeout, a repeated command without an idempotency key;
+8. a queue handler that breaks when run twice, a scheduled job that runs on every instance;
+9. a migration that loses data or breaks the version of the code still running.
+
+In an app that follows the structure above, also a query outside a repository or a read of another module's tables.
+
+Security:
+
+- a new route without a check of the login or the owner;
+- a DTO that lets the client set a role, an author or a price;
+- a response that returns the whole database row;
+- passwords, tokens or personal data in logs; the text of an internal error sent to the client;
+- CORS open to everyone together with credentials; a login without a limit of attempts;
+- raw SQL, or the address of an outgoing request, built from user input;
+- a file upload without a limit of size and type.
 
 ## New app
 
-`nest new`. It asks for the module system, which also decides the test runner (`--type esm` or `--type cjs`), and takes
-`--package-manager`. In an existing repository add `--skip-git`.
+Suggest this set and let the person confirm it. Read the generator's current help and the current documentation first:
+what is written here about versions and defaults may be out of date.
+
+**Versions**
+
+- The latest stable version of everything at the moment of installation, never an rc, beta or canary. The `latest` tag on
+  npm does not guarantee this, so look at the version itself.
+- Packages that belong together have the same version, such as `prisma` and `@prisma/client`: their `latest` tags can
+  point at different major versions.
+
+**Ask the person**
+
+- The HTTP adapter: take the options from Nest's current documentation, such as Express or Fastify, and name the difference
+  in a line each. Without special load requirements suggest Express.
+- How people log in, unless the idea already says it.
+
+**The set**
+
+- `nest new` with TypeScript strict, the generator's default module system and the test runner that comes with it. In an
+  existing repository add `--skip-git`.
+- `--no-observe`: otherwise the generator can add `@nestjs/observe`, which sends logs and errors to an outside service once
+  it is connected. Monitoring is the person's decision.
+- PostgreSQL with Prisma, repositories in every module that works with the database.
+- `class-validator` for DTOs, because Swagger describes the same classes. Zod for the configuration.
+- The linter the generator installs, with a forgotten `await` (see Code) and `any` as errors. Check that the rules work: a
+  deliberate mistake must fail.
+- helmet, and `@nestjs/throttler` at least on the login.
+- Testcontainers for the database in tests. The generator puts unit tests beside the code: move them to `test/` and point
+  the runner's config there.
+- Only when needed: BullMQ with Redis for long work, `@nestjs/schedule` for scheduled jobs.
+- Before adding a library or writing your own locks, repeats or idempotency, look for Nest's own package.
