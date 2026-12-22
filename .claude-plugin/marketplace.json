@@ -1,0 +1,13 @@
+{
+  "name": "idea-to-code",
+  "owner": { "name": "idea-to-code" },
+  "description": "Plugins that take a feature from a raw idea to a verified branch.",
+  "plugins": [
+    {
+      "name": "sdlc",
+      "source": "./plugins/sdlc",
+      "description": "Idea → UX → clickable prototype → spec → tested code → verification → review, for NestJS, React and React Native.",
+      "category": "workflow"
+    }
+  ]
+}

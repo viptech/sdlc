@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<!-- Shared shell for ux.html, prototype.html and design.html.
+     Replace: lang, <title>, the design styles, the screens and #demo-data. Keep the panel and the script.
+     Screen:   <section data-screen="list" data-state="default" data-variant="a">. Without data-variant it belongs to all.
+     Click:    data-go="screen" or data-go="screen:state". data-next goes to the next demo step.
+     Body:     data-frame="phone | web", data-look="wireframe | styled". -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo</title>
+<style>
+  /* Shell */
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) 340px; background: #e9e9ec; font: 16px/1.5 system-ui, sans-serif; }
+  #stage { padding: 24px; display: grid; place-items: start center; overflow: auto; }
+  #frame { width: 100%; max-width: 1200px; min-height: 640px; background: #fff; overflow: auto; border-radius: 8px; }
+  [data-frame="phone"] #frame { width: 390px; height: 844px; border: 10px solid #1c1c1e; border-radius: 48px; }
+  [data-screen] { padding: 20px; }
+  #panel { padding: 20px; background: #fff; color: #1c1c1e; border-left: 1px solid #d5d5da; overflow: auto; }
+  #panel h2 { font-size: 14px; margin: 20px 0 6px; }
+  #panel button { font: inherit; font-size: 14px; min-height: 36px; padding: 4px 12px; margin: 0 4px 6px 0; border: 1px solid #8e8e93; border-radius: 6px; background: #fff; color: inherit; cursor: pointer; }
+  #panel button[aria-pressed="true"] { background: #1c1c1e; color: #fff; }
+  #panel button:disabled { opacity: .45; cursor: default; }
+  #errors { color: #b00020; white-space: pre-line; }
+  @media (max-width: 900px) { body { grid-template-columns: 1fr; } #panel { border-left: 0; border-top: 1px solid #d5d5da; } }
+
+  /* Wireframe look for ux.html: grey on purpose */
+  [data-look="wireframe"] #frame * { color: #333; font-family: system-ui, sans-serif; border-color: #999; }
+  [data-look="wireframe"] #frame button, [data-look="wireframe"] #frame input { background: #eee; border: 1px solid #999; border-radius: 4px; padding: 12px; font-size: 16px; }
+
+  /* Design styles go here, scoped to #frame */
+</style>
+</head>
+<body data-frame="phone" data-look="wireframe">
+<main id="stage"><div id="frame">
+  <section data-screen="start" data-state="default">
+    <h1>Example screen</h1>
+    <button data-go="start:empty">Show empty</button>
+  </section>
+  <section data-screen="start" data-state="empty"><p>Nothing here yet</p></section>
+</div></main>
+<aside id="panel">
+  <p id="errors" role="alert"></p>
+  <div id="variants"></div>
+  <p id="note"></p>
+  <h2 id="step-title"></h2>
+  <p id="step-user"></p>
+  <p id="step-app"></p>
+  <button id="prev">←</button><button id="next">→</button>
+  <h2 id="screens-title"></h2><div id="screens"></div>
+  <h2 id="states-title"></h2><div id="states"></div>
+</aside>
+<script type="application/json" id="demo-data">
+{
+  "labels": { "step": "Step", "of": "of", "user": "User", "app": "App", "screens": "Screens", "states": "States" },
+  "variants": [
+    { "id": "a", "name": "A", "note": "What is strong and weak in this variant",
+      "steps": [
+        { "screen": "start", "state": "default", "user": "opens the app", "app": "shows the start screen" },
+        { "screen": "start", "state": "empty", "user": "has no data yet", "app": "explains what to do first" }
+      ] }
+  ]
+}
+</script>
+<script>
+  const { labels, variants } = JSON.parse(document.getElementById('demo-data').textContent);
+  const $ = (id) => document.getElementById(id);
+  const sections = [...document.querySelectorAll('[data-screen]')];
+  let variant = variants[0], step = 0, screen, state;
+
+  const own = (v) => sections.filter((s) => !s.dataset.variant || s.dataset.variant === v.id);
+  const find = (v, scr, st) => own(v).find((s) => s.dataset.screen === scr && (!st || s.dataset.state === st));
+
+  function buttons(box, items, current, pick) {
+    box.replaceChildren(...items.map(({ id, name }) => {
+      const b = document.createElement('button');
+      b.textContent = name;
+      b.setAttribute('aria-pressed', String(id === current));
+      b.onclick = () => pick(id);
+      return b;
+    }));
+  }
+
+  function show(scr, st) {
+    const target = find(variant, scr, st);
+    if (!target) return;
+    screen = scr; state = target.dataset.state;
+    sections.forEach((s) => { s.hidden = s !== target; });
+    $('frame').scrollTop = 0;
+    const names = (key, list) => [...new Set(list.map((s) => s.dataset[key]))].map((id) => ({ id, name: id }));
+    buttons($('screens'), names('screen', own(variant)), screen, (id) => show(id));
+    buttons($('states'), names('state', own(variant).filter((s) => s.dataset.screen === screen)), state, (id) => show(screen, id));
+  }
+
+  function go(i) {
+    step = Math.max(0, Math.min(i, variant.steps.length - 1));
+    const s = variant.steps[step];
+    $('step-title').textContent = `${labels.step} ${step + 1} ${labels.of} ${variant.steps.length}`;
+    $('step-user').textContent = `${labels.user}: ${s.user}`;
+    $('step-app').textContent = `${labels.app}: ${s.app}`;
+    $('prev').disabled = step === 0;
+    $('next').disabled = step === variant.steps.length - 1;
+    show(s.screen, s.state);
+  }
+
+  function choose(id) {
+    variant = variants.find((v) => v.id === id);
+    $('variants').hidden = variants.length < 2;
+    buttons($('variants'), variants, id, choose);
+    $('note').textContent = variant.note || '';
+    go(0);
+  }
+
+  // Self-check: a demo with a dead link must say so instead of silently doing nothing.
+  const broken = [];
+  for (const v of variants) {
+    v.steps.forEach((s, i) => { if (!find(v, s.screen, s.state)) broken.push(`${v.id}, step ${i + 1}: ${s.screen}:${s.state}`); });
+    own(v).forEach((sec) => sec.querySelectorAll('[data-go]').forEach((el) => {
+      if (!find(v, ...el.dataset.go.split(':'))) broken.push(`${v.id}, data-go: ${el.dataset.go}`);
+    }));
+  }
+  $('errors').textContent = broken.length ? `Missing screens:\n${broken.join('\n')}` : '';
+
+  $('screens-title').textContent = labels.screens;
+  $('states-title').textContent = labels.states;
+  $('prev').onclick = () => go(step - 1);
+  $('next').onclick = () => go(step + 1);
+  $('frame').addEventListener('submit', (e) => e.preventDefault());
+  $('frame').addEventListener('click', (e) => {
+    const el = e.target.closest('[data-go], [data-next]');
+    if (!el) return;
+    e.preventDefault();
+    if (el.dataset.go) show(...el.dataset.go.split(':')); else go(step + 1);
+  });
+  choose(variants[0].id);
+</script>
+</body>
+</html>
