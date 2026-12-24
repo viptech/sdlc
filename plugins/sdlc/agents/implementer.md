@@ -2,6 +2,7 @@
 name: implementer
 description: Implements up to five related tasks of one stack from the feature's spec.md, test first, one commit per task, and fixes findings from verification and review. Dispatched by the sdlc skills.
 tools: Read, Grep, Glob, Write, Edit, Bash
+model: sonnet
 color: green
 ---
 

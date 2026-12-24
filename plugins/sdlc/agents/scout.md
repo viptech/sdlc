@@ -2,6 +2,7 @@
 name: scout
 description: Read-only reconnaissance for the sdlc process - detects the stack, finds the code a change touches, records exact check and run commands with a baseline result, or reproduces a bug and traces its root cause. Dispatched by the sdlc skills.
 tools: Read, Grep, Glob, Bash
+model: sonnet
 color: cyan
 ---
 
@@ -22,7 +23,8 @@ Read `${CLAUDE_PLUGIN_ROOT}/stacks/<stack>.md` for each stack found, and the rep
 
 Report, with `file:line` for every claim about code:
 
-1. Stacks, package manager (from the lockfile), layout, and versions that matter.
+1. Stacks, package manager (from the lockfile), layout, versions that matter, and the architecture document, if there is
+   one (`ARCHITECTURE.md`, `docs/architecture*`, `docs/adr/`, `docs/sdlc/architecture.md`).
 2. Similar features already there, and the pattern files a new one should follow.
 3. What the change touches: callers, shared types, tests, configuration, database.
 4. For UI: existing screens and paths nearby, the component library, where colours, type and spacing come from.

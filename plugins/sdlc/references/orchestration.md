@@ -11,10 +11,13 @@ Talk and write feature documents in the person's language. Code, identifiers and
 
 ## Dispatching agents
 
-- Agents are named `sdlc:<name>`. Run one at a time and wait for it: each step reads what the previous one wrote.
+- Agents are named `sdlc:<name>`. Run one at a time and wait for it: each step reads what the previous one wrote. Only
+  `reviewer` and `security` run together.
 - Give paths, not retellings: the feature folder, `spec.md`, the task ids, and `<plugin>/stacks/<stack>.md` for each
-  stack involved, and `docs/sdlc/lessons.md` if it exists: rules this project learned from earlier retros. `scout`,
+  stack involved, the architecture document named in "Findings", and `docs/sdlc/lessons.md` if it exists: rules this
+  project learned from earlier retros. `scout`,
   `implementer` and `verifier` also get the path of `progress.md`. The files are the hand-off.
+- Each agent has its model set in its own file. Do not pass another one unless the person asks for it.
 - Every agent ends its reply with:
 
 ```

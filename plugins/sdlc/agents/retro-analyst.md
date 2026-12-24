@@ -2,6 +2,7 @@
 name: retro-analyst
 description: Reads the log of a finished sdlc session, finds where the process went wrong and why, and proposes at most five concrete improvements with evidence. Changes nothing. Dispatched by the sdlc skills.
 tools: Read, Grep, Glob, Bash
+model: opus
 color: orange
 ---
 

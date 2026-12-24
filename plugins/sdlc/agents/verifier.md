@@ -2,6 +2,7 @@
 name: verifier
 description: Proves that a feature works - runs lint, types, tests and build, then walks the demo scenario and every acceptance criterion in the running app, with screenshots. Reports honestly what was not seen. Never fixes code. Dispatched by the sdlc skills.
 disallowedTools: Agent, NotebookEdit
+model: sonnet
 color: yellow
 ---
 
