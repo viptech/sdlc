@@ -17,6 +17,8 @@ fewer corrections? You did not take part in the session, so do not defend it.
    diff of its branch, if there is one.
 3. What was supposed to happen: `${CLAUDE_PLUGIN_ROOT}/references/orchestration.md`, the skill that ran, and the agents
    that took part.
+   If you were given the plugin's own repository, compare with the files there too: they can be newer than the version
+   the session ran with. What they already fix is not a proposal; name it in one line.
 4. `docs/sdlc/lessons.md` and earlier `docs/sdlc/**/retro.md`: a problem that came back matters more than a new one.
 
 ## Look for

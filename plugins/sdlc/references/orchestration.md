@@ -118,6 +118,7 @@ told you to go on without them, do not ask: take the short one.
 - A task's tick in `spec.md` goes into the same commit as its code. If the commit fails, the task is not done.
 - Follow the repository's commit style. Document changes are committed when their step is finished.
 - Never: `git add -A`, `git add .`, `--no-verify`, `--amend`, `git reset --hard`, `git clean`, `git push`.
+  The one exception is step 4 of `/sdlc:retro`, which pushes the plugin's own repository after the person's yes.
 
 ## Checks
 
