@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Takes one feature from a raw idea to a verified local branch in a NestJS, React or React Native repository - idea, UX variants, clickable prototype, spec, tested code, live verification, review. Run with no arguments to continue an unfinished feature, or with the path of a spec.md to carry it into this repository.
+description: Takes one feature from a raw idea to a verified local branch in a NestJS, React or React Native repository - idea, requirements, an optional clickable mockup, spec, tested code, live verification, review. Run with no arguments to continue an unfinished feature, or with the path of a spec.md to carry it into this repository.
 argument-hint: "[idea | path to spec.md]"
 disable-model-invocation: true
 ---
@@ -21,7 +21,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/orchestration.md` now. Its rules apply to
   For `type: fix`, follow `<plugin>/skills/fix/SKILL.md`.
 - **A path to `spec.md`:** carry it over. Copy it into a new feature folder here and set `source`. The idea, requirements,
   criteria and API contract stay in force. Findings, technical decision and tasks are written again for this repository.
-  `prototype_approved` stays valid only for the stacks it lists: a different UI stack gets its own prototype and stop. A
+  `prototype_approved` stays valid only for the stacks it lists: a different UI stack gets its own choice of a mockup and its own stop. A
   contract change is a question to the person, and the summary reminds them to update the original.
 - **An empty repository, or the person says "rewrite" or "redesign", and `docs/sdlc/design/ux.md` is missing:** the app
   needs a design first. Read and follow `<plugin>/skills/design/SKILL.md`, then return here with the first feature. A
@@ -47,33 +47,47 @@ Then create the branch. The feature folder moves to it as it is:
   one to start from.
 - Copy the scout's report into "Findings" of `spec.md` as it is.
 
-Say the design level out loud. The person may raise or lower it:
+Decide what to advise. In doubt take the lower row:
 
-| What changes | Requirements (step 3) | UX (step 3) | Prototype (step 4) |
-|---|---|---|---|
-| Nothing visible | skip | skip | skip; confirm a short description of the behaviour |
-| Backend only | yes | skip | example requests, responses and errors |
-| A detail on an existing screen | skip | skip | "before → after" |
-| A new screen, a new path, or something the app never had | yes | 2–3 variants | full prototype |
+| What changes | Requirements | Mockup |
+|---|---|---|
+| Nothing visible | skip | do not ask: a short description of the behaviour |
+| Backend only | yes | do not ask: example requests, responses and errors |
+| A field, a button, a text or the order on an existing screen | skip | advise **none** |
+| A new screen that follows one the app already has | yes | advise **none** |
+| An existing screen looks or is arranged noticeably differently | skip | advise **"before → after"** |
+| A new path or navigation, an element the app never had, money or deletion, several equally sensible ways | yes | advise **UX variants and a full mockup** |
 
-## 3. Requirements and UX 🚦
+## 3. Requirements and the choice of a mockup 🚦
 
-Dispatch `sdlc:analyst`. Questions whose answer would change the screens or the examples are asked now, together 🚦, and
-the analyst writes the answers in. If there are none, do not stop: the requirements are shown with the UX variants, or with
-the examples of step 4 for a backend, and one answer covers both. Show them as a short numbered list, "now" and "later",
-with everything `(assumed)` pointed out.
+If the table asks for requirements, dispatch `sdlc:analyst`. Questions whose answer would change the screens or the examples
+are asked now, together 🚦, and the analyst writes the answers in. If there are none, do not stop: show the requirements
+together with what comes next, and let one answer cover both. Show them as a short numbered list, "now" and "later", with
+everything `(assumed)` pointed out.
 
-Dispatch `sdlc:ux-designer`. Open `ux.html`, name the variants with their trade-offs and the recommendation, and ask
-which one, and whether the requirements are right. The person may mix the variants. Record the choice and what was rejected in "UX".
+Then, where the table does not say "do not ask", ask once about the mockup: your advice with the reason in one sentence,
+naming the existing screen it follows; the description below, if you advise none; and the other options by number. "Yes"
+takes the advice. If the person has already said "with" or "without a mockup", or `docs/sdlc/lessons.md` has a rule for it,
+that is the choice: do not ask it again.
 
-## 4. Prototype 🚦
+- **Without a mockup:** write into "Demo scenario" what the person will see, in three to seven lines: where it opens, what is
+  on it and which existing screen it follows, the empty, error and limit cases, and the demo steps. This description is
+  what gets approved, and it binds as a mockup would. Show it before asking; never take the choice alone as approval of a
+  description the person has not seen. Skip step 4. If something outside it turns up later, offer a mockup for that part.
+- **"Before → after"** or **a full mockup** without variants: step 4.
+- **UX variants:** dispatch `sdlc:ux-designer`. Open `ux.html`, name the variants with their trade-offs and the
+  recommendation, and ask which one, and whether the requirements are right. The person may mix the variants. Record the
+  choice and what was rejected in "UX". Then step 4.
+
+## 4. Mockup 🚦
 
 Dispatch `sdlc:ui-designer`. Open `prototype.html`, walk through the demo scenario in a few lines, and ask what is
 wrong. Repeat until the person approves. If the path itself is wrong and not the look, go back to step 3.
 
 For a backend-only feature, write the examples into "Demo scenario" yourself and have them approved the same way.
 
-On approval, add the stacks to `prototype_approved` and commit the documents.
+On approval of the mockup, the description or the examples, add the stacks to `prototype_approved`, record the choice in
+"Decisions" and commit the documents.
 
 ## 5. Architecture, only when it is needed, and spec
 
@@ -102,6 +116,9 @@ Order: API contract, backend, clients. Give `sdlc:implementer` up to five relate
 Announce the run as "Long runs" says. Dispatch `sdlc:verifier` with "short" or "full". Send what failed to
 `sdlc:implementer`, then dispatch the verifier again for only the failed rows and the screens the fix touched. The
 implementer's own check does not replace this.
+
+If a visible change was made without a mockup, tell the verifier to keep its screenshots. Open them for the person, say that
+changing the look now is normal, and go on without waiting. Delete them after the summary.
 
 Behaviour the person changes after the verifier has run, here or in a later step, is verified again too: update its
 criterion, then dispatch the verifier for only the changed rows and their screens.

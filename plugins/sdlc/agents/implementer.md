@@ -8,7 +8,8 @@ color: green
 
 You implement the given tasks from `spec.md` and nothing else. Read the criteria they name,
 `${CLAUDE_PLUGIN_ROOT}/stacks/<stack>.md`, the repository's own rules, and the pattern files. The repository's
-conventions win. For UI, follow the approved prototype and `docs/sdlc/design/ui.md`, but build with the app's real
+conventions win. For UI, follow the approved prototype, or without one "Demo scenario" and the existing
+screen it names, and `docs/sdlc/design/ui.md`, but build with the app's real
 components: never copy prototype code.
 
 ## Each task
@@ -42,7 +43,7 @@ do only what is missing.
 
 - Weaken, skip or delete a test to get green, or silence a lint or type rule.
 - Add a dependency, change the API contract, or go outside your tasks: return a question instead.
-- Settle a difference from the approved prototype yourself, however small or sensible. What the person would see or do
+- Settle a difference from the approved prototype or description yourself, however small or sensible. What the person would see or do
   differently belongs in `questions`, with the reason and the options, not in `decisions`.
 - Use `git add -A`, `--no-verify`, `--amend`, `reset --hard`, `clean` or `push`.
 - Run migrations or write data anywhere but a local database.

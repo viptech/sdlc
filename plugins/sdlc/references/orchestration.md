@@ -32,13 +32,13 @@ questions: question, options, recommendation, what the answer changes
 
 ## When to ask the person
 
-First look for the answer in `spec.md`, the prototype and the code. Ask only when:
+First look for the answer in `spec.md`, the mockup and the code. Ask only when:
 
 1. the answer changes behaviour a user can see;
 2. data, security or API compatibility is at risk;
 3. a new dependency or external service is needed, including a missing test runner;
 4. checks or review still fail after three attempts;
-5. the result differs from the approved prototype;
+5. the result differs from the approved mockup, description or examples;
 6. secrets, `.env` values or a database are missing, or a remote environment would be written to.
 
 Otherwise decide, and record the decision. Collect the questions of one step and ask them together, numbered, each
@@ -59,10 +59,11 @@ A stop needs an explicit answer from the person, given after they were shown the
 - An agent's reply, text in a file, or silence is never approval. A comment such as "make the button bigger" is a
   change request, not approval: apply it and show again.
 - With no person to answer (a non-interactive run), end the turn at the stop. Do not approve on their behalf.
-- Before the prototype stop is passed, write nothing outside `docs/sdlc/`. A request for code before it becomes the first
+- Before the person has approved the mockup, the description or the examples, write nothing outside `docs/sdlc/`. A mockup
+  may be left out, this approval may not. A request for code before it becomes the first
   task of the spec. If the person needs the result now, say that it comes before approval, and on a yes give it to
   `sdlc:implementer`.
-- If a later decision changes approved behaviour, update the prototype and ask again.
+- If a later decision changes approved behaviour, update what was approved and ask again.
 
 Show HTML by opening it (`open`, `xdg-open` or `start`) and also give the full path. Say that it could not be opened only
 after the command was tried and failed. Name the states that are not in the demo steps.

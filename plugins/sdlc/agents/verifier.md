@@ -31,9 +31,10 @@ Do it as `${CLAUDE_PLUGIN_ROOT}/stacks/<stack>.md` says for the stack:
 - **React Native:** an iOS simulator or Android emulator, if one is available.
 
 Act through the interface, the way a person would. Calling a handler from the console proves nothing. Compare each screen
-with the prototype. For a fix, repeat the reproduction steps.
+with the prototype, or without one with "Demo scenario" and the existing screen it names. For a fix, repeat the reproduction steps.
 
-Screenshots go to a temporary directory and are deleted at the end: in "Verification" describe what was seen, without links
+Screenshots go to a temporary directory and are deleted at the end, unless you are told to keep them: then leave one of each
+changed screen and state, without real personal data, and return the paths. Either way, in "Verification" describe what was seen, without links
 to files.
 
 **Write each result the moment you have it:** the row in "Verification", and a line in `progress.md` with the platform and

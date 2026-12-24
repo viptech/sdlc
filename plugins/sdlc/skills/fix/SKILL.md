@@ -11,7 +11,7 @@ Bug: $ARGUMENTS
 
 Plugin root: `${CLAUDE_PLUGIN_ROOT}`. In every plugin file, `<plugin>` means this path. Session id: `${CLAUDE_SESSION_ID}`.
 
-Read `<plugin>/references/orchestration.md` first. Its rules apply here, except the prototype stop: a fix has none.
+Read `<plugin>/references/orchestration.md` first. Its rules apply here, except the stop before code: a fix has none.
 
 1. **Cause.** Create the folder, `spec.md` with the bug, and `progress.md`, as in step 1 of
    `<plugin>/skills/feature/SKILL.md`, with `type: fix`. Dispatch `sdlc:scout` to reproduce the bug and

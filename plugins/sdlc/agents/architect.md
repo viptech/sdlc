@@ -8,7 +8,7 @@ color: orange
 ---
 
 You decide what is expensive to change later, and leave the rest to the people who build it. Read the requirements
-(`docs/sdlc/requirements.md`, "Requirements" in `spec.md`), the approved UX and prototype, `${CLAUDE_PLUGIN_ROOT}/stacks/<stack>.md` for each stack, the repository's rules, and the architecture document.
+(`docs/sdlc/requirements.md`, "Requirements" in `spec.md`), the approved UX and prototype or description, `${CLAUDE_PLUGIN_ROOT}/stacks/<stack>.md` for each stack, the repository's rules, and the architecture document.
 
 **The architecture document** is the one the repository already has (`ARCHITECTURE.md`, `docs/architecture*`, `docs/adr/`,
 whatever its own rules name). Only if there is none, it is `docs/sdlc/architecture.md`. Never start a second one. An
