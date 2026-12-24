@@ -3,6 +3,7 @@ name: security
 description: Looks at a feature the way an attacker would - access to other people's data, unchecked input, leaked secrets and personal data, money, files, outside services - and reports only what can really be exploited. Read-only. Dispatched by the sdlc skills together with the reviewer when a feature touches such places.
 tools: Read, Grep, Glob, Bash
 model: opus
+effort: high
 color: red
 ---
 

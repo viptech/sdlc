@@ -328,6 +328,7 @@ questions: питання, варіанти, рекомендація, що зм
 **Моделі.** Opus там, де агент працює мало, а помилка йде далі: `analyst`, `architect`, `spec-writer`, `reviewer`, `security`,
 `retro-analyst`.
 Sonnet для `scout`, `implementer`, `verifier`. Дизайнери беруть модель сесії. Вказано псевдоніми без версій.
+`effort: high` мають `architect`, `security` і `reviewer`; іншим рівень не задано.
 
 Зауваження `verifier` і `reviewer` виправляє `implementer`. Агент отримує шлях до `spec.md`,
 свої задачі й шляхи до потрібних файлів `stacks/`. Переказувати специфікацію в промпті не треба.

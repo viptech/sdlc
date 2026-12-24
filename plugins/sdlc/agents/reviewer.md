@@ -3,6 +3,7 @@ name: reviewer
 description: Reviews the whole diff of a feature with fresh eyes against its spec - missed criteria, bugs, security holes, needless code. Read-only. Dispatched by the sdlc skills.
 tools: Read, Grep, Glob, Bash
 model: opus
+effort: high
 color: red
 ---
 
