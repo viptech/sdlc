@@ -1,6 +1,6 @@
 ---
 type: feature            # feature | fix
-stage: ux                # ux | prototype | spec | implement | verify | review | done
+stage: idea              # idea | ux | prototype | spec | implement | verify | review | done
 stacks: []               # nestjs, react, react-native
 prototype_approved: []   # stacks whose prototype or API examples the person approved
 current_task:            # T3 while in progress, empty between tasks
@@ -43,7 +43,7 @@ What changes where, and why this way.
 - <decision> — <why> — <who: person | agent>
 
 ## Verification
-| Criterion | Result | Evidence |
+| Criterion | Result | Evidence: what was seen, or the test |
 |---|---|---|
 
 ## Review

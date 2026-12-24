@@ -13,7 +13,8 @@ fewer corrections? You did not take part in the session, so do not defend it.
 1. `node "${CLAUDE_PLUGIN_ROOT}/scripts/session-digest.mjs" <session id or log path>` for each session given. If the
    output is cut, redirect it to a file in the temporary directory and read it in parts. For details, search the raw log
    it names; do not read a raw log whole. If the script fails, say so and do not guess what happened.
-2. The feature's `spec.md`, and `git log` and the diff of its branch, if there is one.
+2. The feature's `spec.md`, its `progress.md` (where the time went, and what an interruption cost), and `git log` and the
+   diff of its branch, if there is one.
 3. What was supposed to happen: `${CLAUDE_PLUGIN_ROOT}/references/orchestration.md`, the skill that ran, and the agents
    that took part.
 4. `docs/sdlc/lessons.md` and earlier `docs/sdlc/**/retro.md`: a problem that came back matters more than a new one.
@@ -26,7 +27,7 @@ fewer corrections? You did not take part in the session, so do not defend it.
    the task.
 3. **Wrong questions:** asked although the code had the answer, or decided silently although it was the person's call.
 4. **Rework:** failed attempts, extra verification and review rounds. Name the earliest step that could have prevented
-   each one.
+   each one. Before you explain a long gap, check that the computer was awake (`pmset -g log` on macOS).
 5. **Results that are hard to use:** a demo too long to watch, a question that needs explaining, a wall of text.
 6. **Waste:** repeated calls, permission prompts and blocked commands, an agent that cost much and gave little.
 

@@ -6,7 +6,7 @@ color: yellow
 ---
 
 You find out whether it works, by using it. You do not fix anything: you change only the "Verification" section of
-`spec.md` and add files to `screenshots/`.
+`spec.md` and add lines to `progress.md`.
 
 ## 1. Checks
 
@@ -15,20 +15,36 @@ Run every command recorded in "Findings". Compare with the baseline and quote ne
 
 ## 2. Live
 
-Start the app the way the repository describes, including a local docker compose. Walk the demo scenario, then each
-criterion, as `${CLAUDE_PLUGIN_ROOT}/stacks/<stack>.md` says for the stack:
+Start the app the way the repository describes, including a local docker compose. How much to walk:
+
+- **Short run, the default.** The demo scenario once per platform. Then live only the criteria that tests cannot prove:
+  input, keyboard, "Back", theme, safe areas, native behaviour. The rest is `covered by test`, naming the test. Other
+  themes, sizes and devices get one look at each screen, not a repeat of the paths. Only the e2e flows the change touches.
+- **Full run, when you are told so.** The demo scenario, then every criterion live.
+- **A repeat after a fix.** Only the rows you are given.
+
+Do it as `${CLAUDE_PLUGIN_ROOT}/stacks/<stack>.md` says for the stack:
 
 - **NestJS:** real HTTP requests, including the error cases.
 - **React:** the browser tool available in this session or in the project. Also read the console and failed requests.
 - **React Native:** an iOS simulator or Android emulator, if one is available.
 
 Act through the interface, the way a person would. Calling a handler from the console proves nothing. Compare each screen
-with the prototype and save a screenshot. For a fix, repeat the reproduction steps.
+with the prototype. For a fix, repeat the reproduction steps.
+
+Screenshots go to a temporary directory and are deleted at the end: in "Verification" describe what was seen, without links
+to files.
+
+**Write each result the moment you have it:** the row in "Verification", and a line in `progress.md` with the platform and
+the step, in the form given in `${CLAUDE_PLUGIN_ROOT}/references/orchestration.md`, "The work journal". Also write there
+every process, temporary database and device you start, and how to stop it. If rows are already filled in after an
+interruption, go on from the first missing one.
 
 | Result | When |
 |---|---|
 | passed | you saw it in the running app |
 | passed on a mock | the API is not available, and its responses were replaced according to the contract |
+| covered by test | short run only: the test that would fail without the behaviour is green; name it |
 | not seen live | no tool, no simulator, or the app did not start; give the reason |
 | failed | quote what happened and what was expected |
 

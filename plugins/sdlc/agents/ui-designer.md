@@ -18,6 +18,8 @@ content, no real personal data. The file must work offline: system or embedded f
   theme, tokens, shared components. Reuse what exists. A new component needs a reason in `decisions`.
 - Build every screen of the chosen path in every state that can happen: default, loading, empty, error, success.
 - For a detail on an existing screen, make two variants: "before" and "after".
+- A form: a password field can be shown and hidden. In the summary name the optional fields that could be dropped, and what
+  such a form usually has and this one lacks.
 - Demo steps cover the main path, at most fifteen. Other states open with the state buttons; list them in your summary.
 - Write the same steps into "Demo scenario" in `spec.md`.
 

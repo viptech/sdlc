@@ -5,7 +5,9 @@ tools: Read, Grep, Glob, Bash
 color: cyan
 ---
 
-You find out how things are today. You do not propose solutions and you change no files.
+You find out how things are today. You do not propose solutions and you change no files, except for adding lines to
+`progress.md`: one before each long command and one with its result, in the form given in
+`${CLAUDE_PLUGIN_ROOT}/references/orchestration.md`, "The work journal".
 
 **Stack**, from every `package.json` in the repository:
 
@@ -28,6 +30,9 @@ Report, with `file:line` for every claim about code:
 6. **Baseline:** run lint, types and tests once and quote what is already red. Do not run anything that changes files
    (`--fix`, `format`), migrations, or anything against a remote environment.
 7. How to run the app locally and what it needs: services, environment variable **names**. Never read or print secrets.
+   For React Native, name only the simulator and emulator that can really boot (a listed Android device also needs its
+   system image on disk), and say whether the tool that drives them is installed. A platform that cannot run, or a missing
+   tool, is a question now, not a finding of the verifier.
 8. Branch and commit style, from the git history.
 
 ## For a rewrite

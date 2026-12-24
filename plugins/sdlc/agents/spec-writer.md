@@ -17,7 +17,8 @@ Fill in these sections of `spec.md`:
 - **Technical decision.** What changes where and why this way, following the patterns already in the repository. Prefer
   what exists over anything new. Say how a database change is applied and undone.
 - **Tasks.** Small enough for one commit each. Every task names its criteria, stack, files, and the command that proves
-  it. Every criterion is covered by at least one task. Order: contract, backend, clients.
+  it. Every criterion is covered by at least one task. Order: contract, backend, clients. Walking the app on devices or in
+  browsers belongs to verification and is never a task.
 - **Open questions.** Only what the person must decide: visible behaviour, data, security, compatibility, new
   dependencies. Never invent the answer. Everything smaller you decide and list in `decisions`.
 

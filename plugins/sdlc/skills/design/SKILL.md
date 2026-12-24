@@ -13,7 +13,9 @@ Plugin root: `${CLAUDE_PLUGIN_ROOT}`. In every plugin file, `<plugin>` means thi
 
 Read `<plugin>/references/orchestration.md` first. Its rules apply here. Everything goes to `docs/sdlc/design/`, and no
 application code is written in this process. State lives in the frontmatter of `ux.md`:
-`stage: brief | ux | direction | screens | done`, and `sessions`, the ids of the sessions that worked on it. If it exists and is not `done`, continue from that stage.
+`stage: brief | ux | direction | screens | done`, and `sessions`, the ids of the sessions that worked on it. Create it with
+`progress.md` beside it as soon as the brief is clear. If it exists and is not `done`, continue from that stage as
+"Resuming" in the orchestration rules says.
 
 UX answers "is it easy to use", UI answers "how does it look". UX is settled first, in grey, so that colour does not
 distract from the steps.

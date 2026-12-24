@@ -15,8 +15,10 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/orchestration.md` now. Its rules apply to
 
 ## Where to start
 
-- **No request:** look in the current branch for `docs/sdlc/*/spec.md` whose `stage` is not `done`. One: continue from
-  its stage. Several: ask which. None: ask for the idea. For `type: fix`, follow `<plugin>/skills/fix/SKILL.md`.
+- **No request:** look in the current branch for `docs/sdlc/*/spec.md` whose `stage` is not `done`. Several: ask which. None:
+  ask for the idea. One: read it and its `progress.md`, and follow "Resuming" in the orchestration rules. Your first
+  output after reading is a message to the person: "Stopped at …, already done: …, next: …". Only then dispatch.
+  For `type: fix`, follow `<plugin>/skills/fix/SKILL.md`.
 - **A path to `spec.md`:** carry it over. Copy it into a new feature folder here and set `source`. The idea, criteria and
   API contract stay in force. Findings, technical decision and tasks are written again for this repository.
   `prototype_approved` stays valid only for the stacks it lists: a different UI stack gets its own prototype and stop. A
@@ -31,17 +33,19 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/orchestration.md` now. Its rules apply to
 Understand who it is for, why, and what is out of scope. Ask one question at a time and only what the request leaves
 open. If a smaller version would do the job, or the feature is not worth building, say so with the reason.
 
+When it is clear, and before any agent runs, create `docs/sdlc/<YYYY-MM-DD>-<slug>/` with `spec.md` from
+`<plugin>/references/spec-template.md` (`stage: idea`, the "Idea" section filled in) and `progress.md`.
+
 ## 2. Findings
 
 Dispatch `sdlc:scout` with the idea. If the repository has code but none of the three stacks, say so and stop.
 
-Then create the branch and the folder:
+Then create the branch. The feature folder moves to it as it is:
 
 - Uncommitted changes that are not yours: ask what to do with them. Do not touch them.
 - Branch off the main branch, named the way the repository names branches. If the person is on another branch, ask which
   one to start from.
-- `docs/sdlc/<YYYY-MM-DD>-<slug>/spec.md` from `<plugin>/references/spec-template.md`. Copy the scout's report into
-  "Findings" as it is.
+- Copy the scout's report into "Findings" of `spec.md` as it is.
 
 Say the design level out loud. The person may raise or lower it:
 
@@ -78,8 +82,12 @@ Order: API contract, backend, clients. Give `sdlc:implementer` up to five relate
 
 ## 7. Verification
 
-Dispatch `sdlc:verifier`. Send what failed to `sdlc:implementer`, then verify again. If not a single criterion was seen
-working live, ask the person: help to start the app, or accept it as it is.
+Announce the run as "Long runs" says. Dispatch `sdlc:verifier` with "short" or "full". Send what failed to
+`sdlc:implementer`, then dispatch the verifier again for only the failed rows and the screens the fix touched. The
+implementer's own check does not replace this.
+
+A failure seen only by the test tool, or only in a development build, is a question first: fix it now, or record it. If
+not a single criterion was seen working live, ask the person: help to start the app, or accept it as it is.
 
 ## 8. Review
 
@@ -90,10 +98,11 @@ the person.
 ## 9. Summary
 
 Run the recorded check commands yourself. Only when they are green, apart from what the baseline already had, and no
-criterion failed, set `stage: done` and commit. Then tell the person, briefly:
+criterion failed, set `stage: done` and commit. A `failed` row in "Verification" blocks it: that row is verified again, or
+the person accepts it and the row says so. Then tell the person, briefly:
 
 - the branch, and what now works;
-- each criterion and how it was checked, naming plainly what was **not** seen live;
+- each criterion and how it was checked, naming plainly what was **not** seen live or only covered by a test;
 - the decisions made without them;
 - that nothing was pushed.
 

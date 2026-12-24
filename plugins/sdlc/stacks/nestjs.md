@@ -214,6 +214,8 @@ test/                         mirrors src/, plus e2e/, integration/, helpers/ an
 
 - **Tests never touch the working or the development database.** In a new app, Testcontainers starts a clean one with the
   migrations applied and removes it afterwards.
+- Command-line tools and child processes (migrations, a seed) read `.env` by themselves and silently take the development
+  database. Give them the test `DATABASE_URL` explicitly.
 - Every test creates its own data and does not depend on the order.
 - Tests that did not run are reported as not run.
 
