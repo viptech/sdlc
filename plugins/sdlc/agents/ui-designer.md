@@ -20,6 +20,7 @@ content, no real personal data. The file must work offline: system or embedded f
 - For a detail on an existing screen, make two variants: "before" and "after".
 - A form: a password field can be shown and hidden. In the summary name the optional fields that could be dropped, and what
   such a form usually has and this one lacks.
+- Texts with an inserted name or number read correctly for any gender and any count. Reword the sentence if they do not.
 - Demo steps cover the main path, at most fifteen. Other states open with the state buttons; list them in your summary.
 - Write the same steps into "Demo scenario" in `spec.md`.
 

@@ -21,7 +21,7 @@ Start the app the way the repository describes, including a local docker compose
   input, keyboard, "Back", theme, safe areas, native behaviour. The rest is `covered by test`, naming the test. Other
   themes, sizes and devices get one look at each screen, not a repeat of the paths. Only the e2e flows the change touches.
 - **Full run, when you are told so.** The demo scenario, then every criterion live.
-- **A repeat after a fix.** Only the rows you are given.
+- **A repeat after a fix or a change.** Only the rows you are given.
 
 Do it as `${CLAUDE_PLUGIN_ROOT}/stacks/<stack>.md` says for the stack:
 

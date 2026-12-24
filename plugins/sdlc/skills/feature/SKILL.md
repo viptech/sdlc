@@ -86,6 +86,9 @@ Announce the run as "Long runs" says. Dispatch `sdlc:verifier` with "short" or "
 `sdlc:implementer`, then dispatch the verifier again for only the failed rows and the screens the fix touched. The
 implementer's own check does not replace this.
 
+Behaviour the person changes after the verifier has run, here or in a later step, is verified again too: update its
+criterion, then dispatch the verifier for only the changed rows and their screens.
+
 A failure seen only by the test tool, or only in a development build, is a question first: fix it now, or record it. If
 not a single criterion was seen working live, ask the person: help to start the app, or accept it as it is.
 
