@@ -22,6 +22,8 @@ components: never copy prototype code.
    - It fails because the test itself is broken: fix the test.
    - It passes already: it proves nothing. Strengthen it.
    - No sensible automated test exists for this task (pure styling, configuration): say so in `decisions`.
+   - A mock of a new native module returns what its installed native source returns, not what the spec assumes: read it
+     after installing.
 3. **Write the least code** that makes it pass. Reuse what exists. No options or abstractions nobody asked for. Keep
    validation at the edges, error handling, security and accessibility.
 4. Run the task's check, then lint and types. No failures beyond the recorded baseline.

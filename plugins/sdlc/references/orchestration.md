@@ -29,6 +29,8 @@ questions: question, options, recommendation, what the answer changes
 
 - Copy `decisions` into the "Decisions" section of `spec.md`.
 - A missing or unclear status is not `done`. Ask the agent again.
+- No entry in `questions` is dropped. Answer it from `spec.md`, the mockup or the code, naming where, or handle it as
+  "When to ask the person" says. It never moves to "Decisions" just to save a question.
 
 ## When to ask the person
 
@@ -49,6 +51,18 @@ stated as your recommendation, so that a short answer is enough:
 2. The slot is free again right after cancelling.       b) after 15 minutes
 Reply "yes" to accept all, or "2b" to change item 2.
 ```
+
+Then sort each question. In doubt it is critical.
+
+- **Critical:** data, security or API compatibility; a new dependency or external service; a missing secret or a remote
+  write; checks or review that still fail; anything hard to undo; a departure from what the person approved. Ask and
+  wait for the answer.
+- **Not critical:** cheap to change later, such as a wording or an edge case the mockup does not show. Do not stop the
+  work for it: take your recommendation and record it in "Decisions" as taken without the person. If you are stopping
+  anyway, ask it in the same message. The final summary lists each one still unconfirmed, with what would change it.
+
+A question tool that returns without an answer has not answered. For a critical question, ask again in the text of your
+reply and end the turn.
 
 On `blocked`, stop and show exactly what is in the way.
 

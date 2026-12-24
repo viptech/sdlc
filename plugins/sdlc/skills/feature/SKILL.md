@@ -104,7 +104,8 @@ Decisions that are hard to undo come back as questions: ask them 🚦 and dispat
 person in two lines what was decided and go on.
 
 Dispatch `sdlc:spec-writer`. No open questions: continue without a stop, telling the person in two or three lines what
-will be built. Open questions: ask them together 🚦, then dispatch again with the answers.
+will be built. Open questions: handle them as
+"When to ask the person" says, the critical ones together as a stop, then dispatch again with the answers.
 
 ## 6. Implementation
 
@@ -154,7 +155,7 @@ the person accepts it and the row says so. Then tell the person, briefly:
 - the branch, and what now works;
 - each requirement with its criteria and how they were checked, naming plainly what was **not** seen live or only covered by a test;
 - which documents were updated;
-- the decisions made without them;
+- the decisions made without them, and for each unconfirmed question what to say to change it;
 - that nothing was pushed.
 
 ## 10. Retro

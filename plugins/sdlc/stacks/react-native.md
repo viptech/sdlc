@@ -269,6 +269,9 @@ By default an app is for a phone in portrait. Ask about tablets and landscape at
 - Try the awkward cases: no network, to the background and back, closed and opened from a link, "Back", a double tap.
 - Maestro turns off the network on Android only; on iOS its command does nothing. There, stop the local server instead.
 - Look at the dark theme, the largest system text, a small screen, an open keyboard.
+- A scheduled local notification: do not wait for real time. Move the clock and restore it afterwards (simulator:
+  `xcrun simctl spawn booted launchctl setenv TZ <zone>`, then restart the app; emulator: turn `auto_time` off and set
+  the time). Tap the delivered notification in the shade: a heads-up banner may be gone, or invisible to the test tool.
 - Read the Metro log and the red or yellow boxes after each step.
 - When native code changed, finish with a release build. The real key is not needed to see that it builds: never ask for
   it, and say in the report whose key signed the file.
