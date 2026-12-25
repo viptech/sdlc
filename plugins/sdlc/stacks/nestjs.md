@@ -147,20 +147,6 @@ test/                         mirrors src/, plus e2e/, integration/, helpers/ an
   A transaction alone does not prevent this. The same goes for running numbers: a number that starts again every year has
   the year in it or in its unique key.
 - A repeated command creates no duplicate: a unique key or an `Idempotency-Key`.
-- PostgreSQL can refuse a transaction because of another one (`40P01`, `40001`). Neither the driver nor Prisma repeats it:
-  one shared function repeats the whole transaction a few times.
-
-**Many tenants in one database**
-
-- The tenant comes from the session, never from the request.
-- **With row level security** one function, such as `withTenant(tenantId, fn)`, opens the transaction, first sends
-  `select set_config('app.tenant_id', $1, true)` and only then calls `fn(tx)`. The `true` limits it to this transaction, so
-  the next user of the connection does not inherit it.
-- Business code receives only this `tx`. The pool or client itself is not exported from `database/`.
-- Every table with tenants has `ENABLE` and `FORCE ROW LEVEL SECURITY`. A test reads `relrowsecurity` and
-  `relforcerowsecurity` from `pg_class`, so a new table cannot be forgotten.
-- **The application's role is neither a superuser nor `BYPASSRLS`:** the policies do not work for those. The same in tests,
-  where the container's default user is a superuser and would hide a leak.
 
 **Types**
 
@@ -187,7 +173,8 @@ test/                         mirrors src/, plus e2e/, integration/, helpers/ an
 
 **Queues and schedules**
 
-- Long work (import, export, mailing) runs in the worker. The API returns the task id at once.
+- Long work, more than a few seconds on the largest real amount of data (import, export, mailing), runs in the
+  worker. The API returns the task id at once.
 - A handler can safely run twice. `attempts` and `backoff` are set explicitly. After the last failure the task's status is
   "failed", not "processing" for ever.
 - A scheduled job runs on one instance only: otherwise three copies of the service start it three times.
@@ -269,48 +256,6 @@ Security:
 - raw SQL, or the address of an outgoing request, built from user input;
 - a file upload without a limit of size and type.
 
-## Choosing the database layer
-
-For a new app, or when someone names a problem with the layer of an existing one. It is expensive to change later, so it is
-a fork: say what the choice rests on, give a recommendation and let the person confirm it. Record it with the reasons.
-
-List the main operations from the requirements, one line each, and sort them:
-
-- **simple:** create, read, change or delete by key, a list with filters, a record with its relations, a count or a sum with
-  a filter;
-- **SQL:** locks, `ON CONFLICT` with expressions, window functions, recursive queries, stock or balance calculations,
-  reports over several tables.
-
-**First the limits.** Any of these means SQL through the driver (`pg`), whatever the table says:
-
-- an instance gets less than 512 MB and this cannot be raised (measured on Prisma 8; for 7 measure first);
-- half or more of the listed operations are SQL: they would be written as the same SQL through Prisma, with a description
-  of every column on top, and paid for in memory and time.
-
-**Then the signs:**
-
-| Sign | Prisma | SQL through the driver |
-|---|---|---|
-| Typical app | admin panel, catalogue, booking, content | accounting, stock, payments, analytics |
-| Load | ordinary | every millisecond or instance counts |
-| Schema | tables, relations, a few special constraints | much logic in the database: functions, triggers |
-| People | want typed models, know little SQL | read and write SQL with confidence |
-
-- **The signs disagree or there are none: Prisma** for a new app. Typed queries save more than they cost while the load is
-  small.
-- Row level security is possible with both and does not decide. Neither do one or two special constraints: they are added
-  to a migration as SQL.
-- One layer for the whole app. "Prisma for the simple tables, the driver for the rest" pays the memory and the second
-  description of the schema for a small part of the queries. Rare SQL inside a Prisma app goes through Prisma itself.
-- **An existing app keeps its layer** until the person names a problem that the other one solves. "Our usual set has another
-  one" is not such a problem: say so, and what the move costs. If there is a problem, or the person still wants the move,
-  try one module first. Two layers live side by side only during that trial, and one of them is removed after it. For a
-  move to Prisma see `nestjs-prisma.md`, "Moving an existing app to Prisma".
-
-Without Prisma: one `pg.Pool` in `database/`; one function there opens the transaction and passes `tx`; repositories hold
-the SQL and map a row to a typed object; migrations are numbered SQL files, run by an existing tool chosen from its current
-documentation. TypeScript does not see a mistake in SQL, so every repository method has a test on a real database.
-
 ## New app
 
 Suggest this set and let the person confirm it. Read the generator's current help and the current documentation first:
@@ -328,8 +273,8 @@ what is written here about versions and defaults may be out of date.
 - The HTTP adapter: take the options from Nest's current documentation, such as Express or Fastify, and name the difference
   in a line each. Without special load requirements suggest Express.
 - How people log in, unless the idea already says it.
-- The database layer, with your recommendation and the operations it rests on. If the idea does not say it, ask about the
-  memory of an instance, the expected load and who will write SQL.
+- The proposals from `nestjs-architecture.md` beside this file whose "When" is true. The database layer always is one: if
+  the idea does not say it, ask about the memory of an instance, the expected load and who will write SQL.
 
 **The set**
 
@@ -337,8 +282,7 @@ what is written here about versions and defaults may be out of date.
   existing repository add `--skip-git`.
 - `--no-observe`: otherwise the generator can add `@nestjs/observe`, which sends logs and errors to an outside service once
   it is connected. Monitoring is the person's decision.
-- PostgreSQL, with the layer chosen in "Choosing the database layer", and repositories in every module that works with the
-  database.
+- PostgreSQL, with the accepted database layer, and repositories in every module that works with the database.
 - Zod for the input, through `StandardSchemaValidationPipe`, and for the configuration.
 - The linter the generator installs, with a forgotten `await` (see Code) and `any` as errors. Check that the rules work: a
   deliberate mistake must fail.

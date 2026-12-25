@@ -21,6 +21,9 @@ accepted decision in it is in force: to go against it is a question.
   choice (how many users, whether money or health data is involved, one tenant or many) is a question, not a guess.
 - The simplest structure that carries what is approved. One application and one database until something named in the idea
   needs more. No layer, queue, cache or service "for later": name it under "Not now" with the sign that its time has come.
+- `${CLAUDE_PLUGIN_ROOT}/stacks/<stack>-architecture.md`, where it exists, holds **proposals, not rules**: offer one only
+  when its "When" is true for this project. After the person's yes write it into the architecture document together with
+  the rules it brings.
 - What the stack file already settles is not a choice. Do not repeat it. Do not look up versions package by package: the
   latest stable ones are taken at installation. Name a version only when choosing it is itself a fork.
 - At most seven questions, the most expensive to change first. What is cheap to change later you decide yourself and list in

@@ -1,7 +1,7 @@
 # Prisma in NestJS
 
 Read this together with `nestjs.md`, only when the project uses Prisma or is about to. Whether to take it at all is decided
-in `nestjs.md`, "Choosing the database layer". Points marked *(checked)* were tried on Prisma 8.0.1 or 7.10.1 with
+in `nestjs-architecture.md`, "The database layer". Points marked *(checked)* were tried on Prisma 8.0.1 or 7.10.1 with
 PostgreSQL 17; a newer version may differ.
 
 ## Before writing code
@@ -26,15 +26,15 @@ PostgreSQL 17; a newer version may differ.
   closes it: `close()` ends only what Prisma created.
 - Separate pools for reading and writing are two clients, both created at the start.
 
-## Transactions and tenants
+## Transactions
 
 - Prisma 8: `db.transaction(async (tx) => …, { isolationLevel, timeout })`. Set the timeout: without one the transaction
   stays open as long as the callback runs. A nested `tx.transaction` is a savepoint.
 - Prisma 7: `$transaction(async (tx) => …, { maxWait, timeout })`. The defaults are 2 and 5 seconds: set both.
-- **Row level security** works as in `nestjs.md`, "Many tenants in one database", with Prisma's own transaction and one
-  shared client. *(checked on 8: 200 parallel transactions of two tenants on 5 connections, a part of them rolled back, not
-  one foreign row)*
-- Without tenants a repository gets the client by injection and uses it for single queries, and takes `tx` when it is called
+- **If the project has chosen row level security** (`nestjs-architecture.md`), it works through Prisma's own transaction and
+  one shared client. *(checked on 8: 200 parallel transactions of two tenants on 5 connections, a part of them rolled
+  back, not one foreign row)*
+- Otherwise a repository gets the client by injection and uses it for single queries, and takes `tx` when it is called
   inside a transaction.
 - In 8 a `tx` kept after its transaction refuses with `RUNTIME.TRANSACTION_CLOSED`, even while another tenant's transaction
   runs *(checked)*. A wrapper of your own around the connection loses this protection.
@@ -73,7 +73,7 @@ PostgreSQL 17; a newer version may differ.
 - Read every generated migration before applying it: **what Prisma cannot describe, it may offer to drop.** Outside its
   description stay functions, triggers, grants, `EXCLUDE` constraints and `FORCE ROW LEVEL SECURITY`; in 7 also policies,
   `CHECK` and indexes on expressions. They are written as SQL steps.
-- Prisma's check does not notice that `FORCE ROW LEVEL SECURITY` was removed *(checked)*: the test from `nestjs.md` does.
+- With row level security: Prisma's check does not notice that `FORCE` was removed *(checked)*, only your own test does.
 - A schema pulled from an existing database needs corrections by hand. In 7 a partial unique index on a foreign key is read
   as a one-to-one relation.
 - On its first use of the database 8 compares it with the description, reading its own `prisma` schema. If the application's
@@ -103,7 +103,7 @@ Do not start with the whole application: the price shows on the first module.
 Look for these first:
 
 1. a client created anywhere except once at the start;
-2. with tenants, a query past `withTenant`; anywhere, one inside a transaction that does not use its `tx`;
+2. a query inside a transaction that does not use its `tx`;
 3. a query without `await`; `Promise.all` on one `tx`;
 4. a raw query whose declared columns differ from its `SELECT`;
 5. a filter that can receive `undefined`;
