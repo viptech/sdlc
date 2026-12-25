@@ -8,6 +8,12 @@
       "source": "./plugins/sdlc",
       "description": "Idea → UX → clickable prototype → spec → tested code → verification → review, for NestJS, React and React Native.",
       "category": "workflow"
+    },
+    {
+      "name": "idea",
+      "source": "./plugins/idea",
+      "description": "Checks an idea before any code: what exists and how it works, who needs it, what it takes, why it may fail. Ends with a verdict and requirements.",
+      "category": "workflow"
     }
   ]
 }

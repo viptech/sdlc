@@ -1,0 +1,8 @@
+{
+  "name": "idea",
+  "version": "0.1.0",
+  "description": "Checks an idea before any code: what already exists and how it works, whether anyone needs it, what it takes, why it may fail. Ends with a verdict backed by sources and an analyst's requirements.",
+  "author": { "name": "idea-to-code" },
+  "license": "MIT",
+  "keywords": ["idea", "research", "competitors", "validation", "requirements"]
+}
