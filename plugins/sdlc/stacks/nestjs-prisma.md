@@ -11,6 +11,8 @@ PostgreSQL 17; a newer version may differ.
 - **Prisma 8 ships its own instructions:** `node_modules/@prisma/orm-postgres/skills/prisma-8/SKILL.md` and `references/`
   beside it. They describe exactly the installed version and win over this file.
 - For 7, read the documentation of version 7, not of the latest one.
+- A new app takes the latest stable major. An existing one stays on its own: moving from 7 to 8 is a separate task with the
+  person's yes, not a dependency update.
 
 ## One client per process
 
@@ -29,13 +31,11 @@ PostgreSQL 17; a newer version may differ.
 - Prisma 8: `db.transaction(async (tx) => …, { isolationLevel, timeout })`. Set the timeout: without one the transaction
   stays open as long as the callback runs. A nested `tx.transaction` is a savepoint.
 - Prisma 7: `$transaction(async (tx) => …, { maxWait, timeout })`. The defaults are 2 and 5 seconds: set both.
-- Nothing repeats a failed transaction. Repeat the whole callback on `40001` and `40P01`, a few times.
-- **Row level security:** one function, such as `withTenant(tenantId, fn)`, opens the transaction, sends
-  `select set_config('app.tenant_id', <parameter>, true)` first and only then calls `fn(tx)`. The `true` limits it to this
-  transaction, so the next user of the connection does not inherit it. *(checked: 200 parallel transactions of two tenants
-  on 5 connections, a part of them rolled back, not one foreign row)*
-- Business code receives only `tx`. The client itself is not exported from `database/`: a query past `withTenant` sees no
-  rows at best.
+- **Row level security** works as in `nestjs.md`, "Many tenants in one database", with Prisma's own transaction and one
+  shared client. *(checked on 8: 200 parallel transactions of two tenants on 5 connections, a part of them rolled back, not
+  one foreign row)*
+- Without tenants a repository gets the client by injection and uses it for single queries, and takes `tx` when it is called
+  inside a transaction.
 - In 8 a `tx` kept after its transaction refuses with `RUNTIME.TRANSACTION_CLOSED`, even while another tenant's transaction
   runs *(checked)*. A wrapper of your own around the connection loses this protection.
 - Inside a transaction send queries one after another, not in `Promise.all`.
@@ -66,13 +66,14 @@ PostgreSQL 17; a newer version may differ.
 
 - **One source of truth.** Either Prisma's migrations own the schema, or SQL migrations do and Prisma's description is
   derived from them, with a test that compares it with a freshly migrated database. Never both by hand.
+- Layout for 8: `prisma orm init` puts the contract and `db.ts` in `src/prisma/` and migrations in `migrations/app/`. Keep
+  the contract there and make `db.ts` a provider in `database/`. There is no seed command: a seed is an ordinary script.
 - Layout for 7: point `schema` in `prisma.config.ts` at the `prisma/` folder, not at one file, and keep `schema.prisma` with
   the generator at its top, beside `migrations/`.
 - Read every generated migration before applying it: **what Prisma cannot describe, it may offer to drop.** Outside its
-  description stay functions, triggers, grants and `FORCE ROW LEVEL SECURITY`; in 7 also policies, `CHECK` and indexes on
-  expressions. They are written as SQL steps.
-- Prisma's check does not notice that `FORCE ROW LEVEL SECURITY` was removed *(checked)*. With tenants, add a test that
-  reads `relrowsecurity` and `relforcerowsecurity` of every table from `pg_class`.
+  description stay functions, triggers, grants, `EXCLUDE` constraints and `FORCE ROW LEVEL SECURITY`; in 7 also policies,
+  `CHECK` and indexes on expressions. They are written as SQL steps.
+- Prisma's check does not notice that `FORCE ROW LEVEL SECURITY` was removed *(checked)*: the test from `nestjs.md` does.
 - A schema pulled from an existing database needs corrections by hand. In 7 a partial unique index on a foreign key is read
   as a one-to-one relation.
 - On its first use of the database 8 compares it with the description, reading its own `prisma` schema. If the application's
@@ -93,7 +94,7 @@ PostgreSQL 17; a newer version may differ.
 1. Write down what must get better, and the numbers that would stop the move: requests per second, p95, memory, lines of code.
 2. Move one real module that has reads, writes and a lock, wired as above.
 3. Measure it in the production image against the old version, and count how many queries stayed raw SQL.
-4. Show the person the result. Move the rest only after their yes.
+4. Show the person the result. After their yes move the rest; after a no, return this module to the old layer.
 
 Do not start with the whole application: the price shows on the first module.
 
@@ -102,7 +103,7 @@ Do not start with the whole application: the price shows on the first module.
 Look for these first:
 
 1. a client created anywhere except once at the start;
-2. a query past `withTenant`, or one inside a transaction that does not use its `tx`;
+2. with tenants, a query past `withTenant`; anywhere, one inside a transaction that does not use its `tx`;
 3. a query without `await`; `Promise.all` on one `tx`;
 4. a raw query whose declared columns differ from its `SELECT`;
 5. a filter that can receive `undefined`;

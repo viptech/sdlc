@@ -42,7 +42,7 @@ src/
   common/                     guards/ filters/ interceptors/ decorators/ pipes/ dto/
   utils/<domain>/             shared plain functions: dates/, money/
   config/                     the only place that reads process.env
-prisma/                       only with Prisma 7; without Prisma, migrations/ and seeds/ stand here
+prisma/                       Prisma 7; without Prisma only migrations/ and seeds/, in the root
   schema.prisma               generator and datasource
   models/<name>.prisma        models in separate files
   migrations/  seeds/
@@ -58,8 +58,7 @@ test/                         mirrors src/, plus e2e/, integration/, helpers/ an
 - Something moves to a shared folder when a second module needs it, not before.
 - `@Global()` only for infrastructure such as the database. Other dependencies are visible in `imports`.
 - Untangle a circular import by moving the shared part; `forwardRef` is the last resort.
-- Prisma 8 is set up differently: follow its own documentation, and keep the client in `database/` and the queries in
-  repositories.
+- Prisma 8 has another layout: see `nestjs-prisma.md`, "Schema and migrations".
 
 ## HTTP
 
@@ -148,6 +147,20 @@ test/                         mirrors src/, plus e2e/, integration/, helpers/ an
   A transaction alone does not prevent this. The same goes for running numbers: a number that starts again every year has
   the year in it or in its unique key.
 - A repeated command creates no duplicate: a unique key or an `Idempotency-Key`.
+- PostgreSQL can refuse a transaction because of another one (`40P01`, `40001`). Neither the driver nor Prisma repeats it:
+  one shared function repeats the whole transaction a few times.
+
+**Many tenants in one database**
+
+- The tenant comes from the session, never from the request.
+- **With row level security** one function, such as `withTenant(tenantId, fn)`, opens the transaction, first sends
+  `select set_config('app.tenant_id', $1, true)` and only then calls `fn(tx)`. The `true` limits it to this transaction, so
+  the next user of the connection does not inherit it.
+- Business code receives only this `tx`. The pool or client itself is not exported from `database/`.
+- Every table with tenants has `ENABLE` and `FORCE ROW LEVEL SECURITY`. A test reads `relrowsecurity` and
+  `relforcerowsecurity` from `pg_class`, so a new table cannot be forgotten.
+- **The application's role is neither a superuser nor `BYPASSRLS`:** the policies do not work for those. The same in tests,
+  where the container's default user is a superuser and would hide a leak.
 
 **Types**
 
@@ -258,35 +271,45 @@ Security:
 
 ## Choosing the database layer
 
-For a new app, or when someone suggests changing the layer of an existing one. It is expensive to change later, so it is a
-fork: say what the choice rests on, give a recommendation and let the person confirm it. Record it with the reasons.
+For a new app, or when someone names a problem with the layer of an existing one. It is expensive to change later, so it is
+a fork: say what the choice rests on, give a recommendation and let the person confirm it. Record it with the reasons.
 
-List the main operations from the requirements and sort them: **simple** (create, read, change or delete by key, a list with
-filters, a record with its relations) or **SQL** (locks, `ON CONFLICT` with expressions, window functions, recursive
-queries, stock or balance calculations, reports).
+List the main operations from the requirements, one line each, and sort them:
 
-| Sign | Prisma | SQL through the driver (`pg`) |
+- **simple:** create, read, change or delete by key, a list with filters, a record with its relations, a count or a sum with
+  a filter;
+- **SQL:** locks, `ON CONFLICT` with expressions, window functions, recursive queries, stock or balance calculations,
+  reports over several tables.
+
+**First the limits.** Any of these means SQL through the driver (`pg`), whatever the table says:
+
+- an instance gets less than 512 MB and this cannot be raised (measured on Prisma 8; for 7 measure first);
+- half or more of the listed operations are SQL: they would be written as the same SQL through Prisma, with a description
+  of every column on top, and paid for in memory and time.
+
+**Then the signs:**
+
+| Sign | Prisma | SQL through the driver |
 |---|---|---|
-| Operations | mostly simple | a half or more are SQL |
 | Typical app | admin panel, catalogue, booking, content | accounting, stock, payments, analytics |
-| Memory of one instance | 512 MB and more | 256–384 MB is enough |
 | Load | ordinary | every millisecond or instance counts |
-| Schema | tables, relations, simple constraints | functions, triggers, special constraints in the database |
+| Schema | tables, relations, a few special constraints | much logic in the database: functions, triggers |
 | People | want typed models, know little SQL | read and write SQL with confidence |
 
-- The first row weighs most: with mostly SQL, Prisma is paid for in memory and time and gives almost nothing, because the
-  same SQL is written through it, with a description of every column on top.
-- **No clear sign: Prisma** for a new app. Typed queries save more than they cost while the load is small.
-- Row level security is possible with both and does not decide.
+- **The signs disagree or there are none: Prisma** for a new app. Typed queries save more than they cost while the load is
+  small.
+- Row level security is possible with both and does not decide. Neither do one or two special constraints: they are added
+  to a migration as SQL.
 - One layer for the whole app. "Prisma for the simple tables, the driver for the rest" pays the memory and the second
-  description of the schema for a small part of the queries. Rare SQL inside a Prisma app goes through Prisma's raw queries.
-- **An existing app keeps its layer** until the person names a problem that the other one solves. "The set below uses
-  Prisma" is not such a problem. If there is one, try a single module first: `nestjs-prisma.md`, "Moving an existing app to
-  Prisma".
+  description of the schema for a small part of the queries. Rare SQL inside a Prisma app goes through Prisma itself.
+- **An existing app keeps its layer** until the person names a problem that the other one solves. "Our usual set has another
+  one" is not such a problem: say so, and what the move costs. If there is a problem, or the person still wants the move,
+  try one module first. Two layers live side by side only during that trial, and one of them is removed after it. For a
+  move to Prisma see `nestjs-prisma.md`, "Moving an existing app to Prisma".
 
 Without Prisma: one `pg.Pool` in `database/`; one function there opens the transaction and passes `tx`; repositories hold
-the SQL, with parameters, and map a row to a typed object; migrations are numbered SQL files run by a small tool, never
-edited after a merge. TypeScript does not see a mistake in SQL, so every repository method has a test on a real database.
+the SQL and map a row to a typed object; migrations are numbered SQL files, run by an existing tool chosen from its current
+documentation. TypeScript does not see a mistake in SQL, so every repository method has a test on a real database.
 
 ## New app
 
@@ -298,14 +321,15 @@ what is written here about versions and defaults may be out of date.
 - The latest stable version of everything at the moment of installation, never an rc, beta or canary. The `latest` tag on
   npm does not guarantee this, so look at the version itself.
 - Packages that belong together have the same version, such as `prisma` and `@prisma/client`: their `latest` tags can
-  point at different major versions.
+  point at different major versions. Prisma 8 has other packages: `nestjs-prisma.md`, "Before writing code".
 
 **Ask the person**
 
 - The HTTP adapter: take the options from Nest's current documentation, such as Express or Fastify, and name the difference
   in a line each. Without special load requirements suggest Express.
 - How people log in, unless the idea already says it.
-- The database layer, with your recommendation and the operations it rests on.
+- The database layer, with your recommendation and the operations it rests on. If the idea does not say it, ask about the
+  memory of an instance, the expected load and who will write SQL.
 
 **The set**
 
