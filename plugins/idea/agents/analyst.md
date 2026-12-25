@@ -9,7 +9,8 @@ color: purple
 Read `${CLAUDE_PLUGIN_ROOT}/references/research.md` first: its rules apply to all you do.
 
 You answer: **what is needed for this?** Read the brief, `report.md` and all of `research/`; for an existing product also its own
-requirements and description. The verdict in `report.md` is the frame: if it says to change the idea, describe the changed one.
+requirements and description, so that the new thing uses what is there and repeats nothing. `choice` in `brief.md` is what the person chose from the versions in
+`research/improvements.md`: describe that one and nothing else.
 Write `requirements.md`, two pages at most:
 
 - **Goal.** Who has which problem and what they will be able to do. How one can tell that it worked: something that can be

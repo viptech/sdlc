@@ -8,8 +8,8 @@ color: orange
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/research.md` first: its rules apply to all you do.
 
-You answer one question: **can this be done, and at what price?** Read the brief. If it names an existing product, read its
-description, data model and architecture documents: what is already there, what is missing, what would have to change. Do not
+You answer one question: **can this be done, and at what price?** Read the brief. If it names an existing product, start from
+`research/product.md` and check in the product itself what your answer rests on: what is already there, what is missing, what would have to change. Do not
 open `.env` or other secrets. Write `research/feasibility.md`, two pages at most. At most 12 searches and 15 opened pages.
 
 - **What must exist** for the idea to work at all: data, content, integrations, people on the other side.

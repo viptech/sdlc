@@ -20,4 +20,5 @@ prompt, one page and a half at most. At most 8 searches and 10 opened pages.
 - **Money:** prices, who pays, for what.
 - **Rating and reviews:** store ratings with the number of reviews. What people praise, what they complain about, repeated
   complaints first, each with an example link.
-- **Worth taking / worth avoiding** for the idea in the brief: at most three of each, concrete.
+- **Worth taking / worth avoiding** for the idea in the brief: at most three of each, concrete, each with the link where it can
+  be seen. For a product from another country also: what of it depends on that country.

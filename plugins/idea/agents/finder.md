@@ -27,4 +27,5 @@ Write:
 - a table: name and link, kind, country, what it does, how close it is to the idea (same, half, slightly), alive or not, source;
 - **what nobody does,** as far as you could see;
 - **take apart:** three to five names worth a detailed look, the most useful to learn from first, with the reason. A strong
-  partial one or a foreign one is often worth more than a weak direct one.
+  partial one is often worth more than a weak direct one. At least one from another country, where the thing has worked for
+  years, if there is one.
