@@ -43,6 +43,8 @@ First look for the answer in `spec.md`, the mockup and the code. Ask only when:
 5. the result differs from the approved mockup, description or examples;
 6. secrets, `.env` values or a database are missing, or a remote environment would be written to.
 
+A question about how something looks opens its screenshot together with the question.
+
 Otherwise decide, and record the decision. Collect the questions of one step and ask them together, numbered, each
 stated as your recommendation, so that a short answer is enough:
 
@@ -128,7 +130,10 @@ Before anything that builds a native app, drives a device or browser, or will ta
 person in two or three lines what will open and in which order, that a device may wait idle for its turn, roughly how long
 it takes (from the times in earlier `progress.md` files; if there are none, say that you do not know), and that the
 computer must not go to sleep. For a live check ask: short (the default) or full. If the person has already chosen, or
-told you to go on without them, do not ask: take the short one.
+told you to go on without them, do not ask: take the short one. For a kind of run not done before, count units (screens ×
+sizes × platforms) and time the first one. Include one round of fixes and re-checking. Start a background timer for the
+announced time; when it fires and the work is not done, read `progress.md` and tell the person, without being asked, what
+is done, what is left and the new estimate.
 
 ## Commits
 

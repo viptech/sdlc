@@ -114,7 +114,9 @@ Order: API contract, backend, clients. Give `sdlc:implementer` up to five relate
 
 ## 7. Verification
 
-Announce the run as "Long runs" says. Dispatch `sdlc:verifier` with "short" or "full". Send what failed to
+If the live run will take more than about half an hour, do step 8 first: the reviewer needs minutes, and every fix made
+after the run repeats part of it. Then announce the run as "Long runs" says and dispatch `sdlc:verifier` with "short" or
+"full". A fix made after that goes back to the reviewer as a diff. Send what failed to
 `sdlc:implementer`, then dispatch the verifier again for only the failed rows and the screens the fix touched. The
 implementer's own check does not replace this.
 

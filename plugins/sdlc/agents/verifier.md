@@ -22,7 +22,8 @@ Start the app the way the repository describes, including a local docker compose
   input, keyboard, "Back", theme, safe areas, native behaviour. The rest is `covered by test`, naming the test. Other
   themes, sizes and devices get one look at each screen, not a repeat of the paths. Only the e2e flows the change touches.
 - **Full run, when you are told so.** The demo scenario, then every criterion live.
-- **A repeat after a fix or a change.** Only the rows you are given.
+- **A repeat after a fix or a change.** Only the rows you are given and their screens. If a script covers more, run a
+  cut-down copy. Do not photograph again a screen you have already seen fail.
 
 Do it as `${CLAUDE_PLUGIN_ROOT}/stacks/<stack>.md` says for the stack:
 
@@ -35,7 +36,7 @@ with the prototype, or without one with "Demo scenario" and the existing screen 
 
 Screenshots go to a temporary directory and are deleted at the end, unless you are told to keep them: then leave one of each
 changed screen and state, without real personal data, and return the paths. Either way, in "Verification" describe what was seen, without links
-to files.
+to files. A question or a failure about how something looks always keeps its screenshot: return the path.
 
 **Write each result the moment you have it:** the row in "Verification", and a line in `progress.md` with the platform and
 the step, in the form given in `${CLAUDE_PLUGIN_ROOT}/references/orchestration.md`, "The work journal". Also write there
@@ -44,7 +45,7 @@ interruption, go on from the first missing one.
 
 | Result | When |
 |---|---|
-| passed | you saw it in the running app |
+| passed | you saw every part and every example of the criterion hold in the running app, and nothing on that screen looks broken: no word or number split in the middle, nothing clipped, overlapping or squeezed. A row that needs a "but" is failed |
 | passed on a mock | the API is not available, and its responses were replaced according to the contract |
 | covered by test | short run only: the test that would fail without the behaviour is green; name it |
 | not seen live | no tool, no simulator, or the app did not start; give the reason |
