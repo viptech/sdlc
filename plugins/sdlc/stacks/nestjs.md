@@ -5,7 +5,8 @@ The repository's own conventions win over this file. Read the installed versions
 ## Look for
 
 - `nest-cli.json`: one app, or a monorepo with `apps/` and `libs/`.
-- The ORM, its version, and where migrations live.
+- The database layer: an ORM and its version, or a plain driver, and where migrations live. **With Prisma, read
+  `nestjs-prisma.md` beside this file too.**
 - What `main.ts` and `APP_*` providers set globally: pipes, guards, filters, interceptors, prefix, versioning.
 - How access is checked: in the service or on a gateway before it, and whether routes are closed or open by default.
 - Where the configuration is read, and the shape of errors and lists: clients already depend on it.
@@ -37,11 +38,11 @@ src/
       utils/                      plain functions of this module only
       items/                      a nested module, built the same way
   integrations/<service>/     other systems: s3/, mail/; calls only
-  database/                   connections: prisma/, redis/
+  database/                   connections: prisma/ or pg/, redis/
   common/                     guards/ filters/ interceptors/ decorators/ pipes/ dto/
   utils/<domain>/             shared plain functions: dates/, money/
   config/                     the only place that reads process.env
-prisma/
+prisma/                       only with Prisma 7; without Prisma, migrations/ and seeds/ stand here
   schema.prisma               generator and datasource
   models/<name>.prisma        models in separate files
   migrations/  seeds/
@@ -57,9 +58,8 @@ test/                         mirrors src/, plus e2e/, integration/, helpers/ an
 - Something moves to a shared folder when a second module needs it, not before.
 - `@Global()` only for infrastructure such as the database. Other dependencies are visible in `imports`.
 - Untangle a circular import by moving the shared part; `forwardRef` is the last resort.
-- The `prisma/` folder above is for Prisma 7: point `schema` in `prisma.config.ts` at the folder, not at one file, and keep
-  `schema.prisma` with the generator at its top, beside `migrations/`. Prisma 8 is set up differently: follow its own
-  documentation, and keep the client in `database/` and the queries in repositories.
+- Prisma 8 is set up differently: follow its own documentation, and keep the client in `database/` and the queries in
+  repositories.
 
 ## HTTP
 
@@ -243,7 +243,8 @@ Use the sections above as the checklist. Look for these first:
 8. a queue handler that breaks when run twice, a scheduled job that runs on every instance;
 9. a migration that loses data or breaks the version of the code still running.
 
-In an app that follows the structure above, also a query outside a repository or a read of another module's tables.
+In an app that follows the structure above, also a query outside a repository or a read of another module's tables. With
+Prisma, also the "Review" section of `nestjs-prisma.md`.
 
 Security:
 
@@ -254,6 +255,38 @@ Security:
 - CORS open to everyone together with credentials; a login without a limit of attempts;
 - raw SQL, or the address of an outgoing request, built from user input;
 - a file upload without a limit of size and type.
+
+## Choosing the database layer
+
+For a new app, or when someone suggests changing the layer of an existing one. It is expensive to change later, so it is a
+fork: say what the choice rests on, give a recommendation and let the person confirm it. Record it with the reasons.
+
+List the main operations from the requirements and sort them: **simple** (create, read, change or delete by key, a list with
+filters, a record with its relations) or **SQL** (locks, `ON CONFLICT` with expressions, window functions, recursive
+queries, stock or balance calculations, reports).
+
+| Sign | Prisma | SQL through the driver (`pg`) |
+|---|---|---|
+| Operations | mostly simple | a half or more are SQL |
+| Typical app | admin panel, catalogue, booking, content | accounting, stock, payments, analytics |
+| Memory of one instance | 512 MB and more | 256–384 MB is enough |
+| Load | ordinary | every millisecond or instance counts |
+| Schema | tables, relations, simple constraints | functions, triggers, special constraints in the database |
+| People | want typed models, know little SQL | read and write SQL with confidence |
+
+- The first row weighs most: with mostly SQL, Prisma is paid for in memory and time and gives almost nothing, because the
+  same SQL is written through it, with a description of every column on top.
+- **No clear sign: Prisma** for a new app. Typed queries save more than they cost while the load is small.
+- Row level security is possible with both and does not decide.
+- One layer for the whole app. "Prisma for the simple tables, the driver for the rest" pays the memory and the second
+  description of the schema for a small part of the queries. Rare SQL inside a Prisma app goes through Prisma's raw queries.
+- **An existing app keeps its layer** until the person names a problem that the other one solves. "The set below uses
+  Prisma" is not such a problem. If there is one, try a single module first: `nestjs-prisma.md`, "Moving an existing app to
+  Prisma".
+
+Without Prisma: one `pg.Pool` in `database/`; one function there opens the transaction and passes `tx`; repositories hold
+the SQL, with parameters, and map a row to a typed object; migrations are numbered SQL files run by a small tool, never
+edited after a merge. TypeScript does not see a mistake in SQL, so every repository method has a test on a real database.
 
 ## New app
 
@@ -272,6 +305,7 @@ what is written here about versions and defaults may be out of date.
 - The HTTP adapter: take the options from Nest's current documentation, such as Express or Fastify, and name the difference
   in a line each. Without special load requirements suggest Express.
 - How people log in, unless the idea already says it.
+- The database layer, with your recommendation and the operations it rests on.
 
 **The set**
 
@@ -279,7 +313,8 @@ what is written here about versions and defaults may be out of date.
   existing repository add `--skip-git`.
 - `--no-observe`: otherwise the generator can add `@nestjs/observe`, which sends logs and errors to an outside service once
   it is connected. Monitoring is the person's decision.
-- PostgreSQL with Prisma, repositories in every module that works with the database.
+- PostgreSQL, with the layer chosen in "Choosing the database layer", and repositories in every module that works with the
+  database.
 - Zod for the input, through `StandardSchemaValidationPipe`, and for the configuration.
 - The linter the generator installs, with a forgotten `await` (see Code) and `any` as errors. Check that the rules work: a
   deliberate mistake must fail.
