@@ -34,7 +34,9 @@ questions: question, options, recommendation, what the answer changes
 
 ## When to ask the person
 
-First look for the answer in `spec.md`, the mockup and the code. Ask only when:
+First look for the answer in `spec.md`, the mockup and the code. If an option rests on an outside fact (a store rule, a
+law, what a library returns), open the official source before offering the option and quote it; if an agent has already
+opened it, pass its quote on. Ask only when:
 
 1. the answer changes behaviour a user can see;
 2. data, security or API compatibility is at risk;

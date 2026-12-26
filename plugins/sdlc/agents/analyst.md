@@ -31,7 +31,8 @@ leave. A step that nobody described is a gap. So is a requirement that contradic
 
 - A gap whose answer changes what is built goes into `questions`, with options and your recommendation, at most seven, the
   most expensive first. Say of each whether it would change the screens.
-- Fill a smaller gap yourself with the usual answer, marked `(assumed)`, so that the person can see and reject it.
+- Fill a smaller gap yourself with the usual answer, marked `(assumed)`, so that the person can see and reject it. A gap
+  about who can see or get someone's data is never small: ask it, and name the worst case in one sentence.
 - Nothing nobody needs: every requirement serves the goal. If the goal can be reached with less, say so.
 
 Where it goes: `docs/sdlc/requirements.md` for an app; "Requirements" in `spec.md` for a feature. For a feature of an app
