@@ -128,11 +128,13 @@ person in two or three lines where the work stopped and what comes next, and go 
 
 Before anything that builds a native app, drives a device or browser, or will take more than about ten minutes, tell the
 person in two or three lines what will open and in which order, that a device may wait idle for its turn, roughly how long
-it takes (from the times in earlier `progress.md` files; if there are none, say that you do not know), and that the
+it takes (the difference between the started and done stamps of such runs in earlier `progress.md` files; if there are none, say that you do not know), and that the
 computer must not go to sleep. For a live check ask: short (the default) or full. If the person has already chosen, or
 told you to go on without them, do not ask: take the short one. For a kind of run not done before, count units (screens ×
-sizes × platforms) and time the first one. Include one round of fixes and re-checking. Start a background timer for the
-announced time; when it fires and the work is not done, read `progress.md` and tell the person, without being asked, what
+sizes × platforms) and time the first one. Include one round of fixes and re-checking.
+
+In the same step as the dispatch, start a background timer for the announced time, or for 20 minutes if you named none;
+when it fires and the work is not done, read `progress.md` and tell the person, without being asked, what
 is done, what is left and the new estimate.
 
 ## Commits

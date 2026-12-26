@@ -26,7 +26,7 @@ Fill in these sections of `spec.md`:
   project goes into a request.
 - **Tasks.** Small enough for one commit each. Every task names its criteria, stack, files, and the command that proves
   it. Every criterion is covered by at least one task. Order: contract, backend, clients. Walking the app on devices or in
-  browsers belongs to verification and is never a task.
+  browsers belongs to verification and is never a task. Writing or updating an e2e flow is one: the verifier changes no code.
 - **Open questions.** Only what the person must decide: visible behaviour, data, security, compatibility, new
   dependencies. Never invent the answer. Everything smaller you decide and list in `decisions`.
 

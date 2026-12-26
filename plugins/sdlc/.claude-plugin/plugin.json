@@ -1,6 +1,6 @@
 {
   "name": "sdlc",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "Takes a feature from a raw idea to a verified local branch: UX variants, clickable prototype, spec, tested code, live verification and review. For NestJS, React and React Native.",
   "author": { "name": "idea-to-code" },
   "license": "MIT",
