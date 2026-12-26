@@ -28,6 +28,9 @@ test('digests a session with its agents and hides secrets', () => {
   writeFileSync(join(dir, 'abc', 'subagents', 'agent-1.jsonl'), jsonl([assistant('s1', 'x', { type: 'text', text: 'status: blocked' }, 3)]));
   writeFileSync(join(dir, 'abc', 'subagents', 'agent-1.meta.json'), JSON.stringify({ agentType: 'sdlc:scout', description: 'look' }));
 
+  const handback = { type: 'tool_use', id: 'h1', name: 'SubagentHandback', input: { message: 'questions: which limit?' } };
+  writeFileSync(join(dir, 'abc', 'subagents', 'agent-2.jsonl'), jsonl([assistant('s2', 'y', { type: 'text', text: 'working' }, 3), assistant('s3', 'z', handback, 3)]));
+
   const { stdout, status } = run('abc', { CLAUDE_CONFIG_DIR: config });
   assert.equal(status, 0);
   assert.match(stdout, /PERSON: button is too small/);
@@ -35,6 +38,7 @@ test('digests a session with its agents and hides secrets', () => {
   assert.match(stdout, /repeated 3×: Bash curl/);
   assert.match(stdout, /ERROR in Bash: exit 1/);
   assert.match(stdout, /### sdlc:scout: look[\s\S]*final reply: status: blocked/);
+  assert.match(stdout, /final reply: questions: which limit\?/);
   assert.doesNotMatch(stdout, /hunter22|abcdefghijk|skill body/);
 });
 

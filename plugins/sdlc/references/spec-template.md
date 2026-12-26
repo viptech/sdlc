@@ -44,7 +44,8 @@ What changes where, why this way, and what was rejected.
 
 ## Open questions
 
-## Decisions
-- <decision> — <why> — <who: person | agent>
-
 ## Review
+
+## Decisions
+<!-- Always the last section, so that a decision can be appended to the file. New sections go above it. -->
+- <decision> — <why> — <who: person | agent>

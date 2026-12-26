@@ -137,7 +137,7 @@ both only read. Otherwise skip it.
 
 Send the blocking findings of both together to `sdlc:implementer`, repeat step 7, then dispatch whoever had them again with
 only the fix diff and the earlier findings. After round 3, open blocking findings go to the person. Advice
-does not hold the feature up and is not a question: list it in the summary.
+does not hold the feature up: what of it stays unfixed is asked in the summary.
 
 ## 9. Documents and summary
 
@@ -158,6 +158,8 @@ the person accepts it and the row says so. Then tell the person, briefly:
 - each requirement with its criteria and how they were checked, naming plainly what was **not** seen live or only covered by a test;
 - which documents were updated;
 - the decisions made without them, and for each unconfirmed question what to say to change it;
+- everything an agent noticed that was neither fixed nor accepted by the person, each as a question: fix it, record it,
+  or leave it;
 - that nothing was pushed.
 
 ## 10. Retro

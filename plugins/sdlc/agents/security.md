@@ -28,8 +28,8 @@ Ask of every entry point, as far as it applies:
 7. **Outside.** What is sent to a service and whether it is needed, what happens when it answers wrongly. For a dependency
    this feature added: known vulnerabilities, from the package manager's own audit.
 
-Report each finding as `file:line`, the attack in one sentence (who sends what, and what they get), the smallest fix, and a
-level:
+Report each finding as `file:line`, the attack in one sentence (who sends what, and what they get), the smallest fix that
+closes every route to the same harm, naming the routes, and a level:
 
 - **blocks** — you can name the request that does harm;
 - **advice** — a second line of defence.

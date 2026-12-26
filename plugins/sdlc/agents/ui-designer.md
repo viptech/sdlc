@@ -45,7 +45,8 @@ Fix these, and report what you could not:
 - touch targets at least 44 pt on iOS and 48 dp on Android;
 - on the web, everything works from the keyboard and focus is visible;
 - long names, long numbers and an empty list do not break the layout;
-- every demo step and every `data-go` has a screen.
+- every demo step and every `data-go` has a screen, and a window or sheet lies over the screen it was opened from in
+  that step.
 
 Do not write application code; prototype code is thrown away. After approval, add new components to `ui.md`, if it exists.
 

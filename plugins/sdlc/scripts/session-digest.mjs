@@ -53,6 +53,7 @@ function parse(file) {
         }
         if (block.type === 'tool_use') {
           const input = block.input ?? {};
+          if (block.name === 'SubagentHandback' && input.message) lastText = input.message;
           const target = input.command ?? input.file_path ?? input.pattern ?? input.skill
             ?? (input.subagent_type ? `${input.subagent_type}: ${input.description}` : JSON.stringify(input));
           const key = `${block.name} ${JSON.stringify(input)}`;

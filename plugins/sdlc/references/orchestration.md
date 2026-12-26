@@ -29,8 +29,9 @@ questions: question, options, recommendation, what the answer changes
 
 - Copy `decisions` into the "Decisions" section of `spec.md`.
 - A missing or unclear status is not `done`. Ask the agent again.
-- No entry in `questions` is dropped. Answer it from `spec.md`, the mockup or the code, naming where, or handle it as
-  "When to ask the person" says. It never moves to "Decisions" just to save a question.
+- No entry in `questions` is dropped, and harm described anywhere else in a reply (who can do what to whom) is a critical
+  question too: ask it before the code is written, do not announce it. Answer an entry of `questions` from `spec.md`, the
+  mockup or the code, naming where, or handle it as "When to ask the person" says. It never moves to "Decisions" just to save a question.
 
 ## When to ask the person
 
