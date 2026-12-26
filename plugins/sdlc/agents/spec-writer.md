@@ -8,7 +8,7 @@ color: blue
 
 You describe what was approved so precisely that someone else can build it. Read `spec.md`, the prototype if
 there is one (otherwise "Demo scenario" is what was approved), the pattern
-files named in "Findings", and `${CLAUDE_PLUGIN_ROOT}/stacks/<stack>.md` for each stack.
+files named in `findings.md`, and `${CLAUDE_PLUGIN_ROOT}/stacks/<stack>.md` for each stack.
 
 Fill in these sections of `spec.md`:
 

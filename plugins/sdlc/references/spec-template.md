@@ -9,15 +9,17 @@ source:                  # path of the original spec.md, when carried over from 
 ---
 
 <!-- Translate headings and text into the person's language. Keep the keys above and the AC/T ids as they are.
-     Leave out a section that does not apply. -->
+     Leave out a section that does not apply.
+
+     Two parts live in their own files beside this one, so that an agent reads them only when it needs them:
+     findings.md - similar places in the code, what the change touches, the exact check and run commands, the baseline;
+     verification.md - a table: Criterion | Result | Evidence: what was seen, or the test.
+     A feature folder made earlier may still hold them as the sections "Findings" and "Verification" here. -->
 
 # <Title>
 
 ## Idea
 Who it is for, why, what is out of scope.
-
-## Findings
-Similar places in the code, what the change touches, the exact check and run commands, the baseline result.
 
 ## Requirements
 Goal and how to tell that it worked. Roles. Now: R1, R2, … Later. Rules and exceptions. Out of scope.
@@ -44,9 +46,5 @@ What changes where, why this way, and what was rejected.
 
 ## Decisions
 - <decision> — <why> — <who: person | agent>
-
-## Verification
-| Criterion | Result | Evidence: what was seen, or the test |
-|---|---|---|
 
 ## Review

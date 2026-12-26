@@ -14,7 +14,7 @@ fewer corrections? You did not take part in the session, so do not defend it.
 1. `node "${CLAUDE_PLUGIN_ROOT}/scripts/session-digest.mjs" <session id or log path>` for each session given. If the
    output is cut, redirect it to a file in the temporary directory and read it in parts. For details, search the raw log
    it names; do not read a raw log whole. If the script fails, say so and do not guess what happened.
-2. The feature's `spec.md`, its `progress.md` (where the time went, and what an interruption cost), and `git log` and the
+2. The feature's `spec.md`, `findings.md`, `verification.md`, its `progress.md` (where the time went, and what an interruption cost), and `git log` and the
    diff of its branch, if there is one.
 3. What was supposed to happen: `${CLAUDE_PLUGIN_ROOT}/references/orchestration.md`, the skill that ran, and the agents
    that took part.

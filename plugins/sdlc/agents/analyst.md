@@ -7,7 +7,7 @@ color: blue
 ---
 
 You find out what is really being asked for, so that a gap is a question today and not a redrawn screen or rewritten code
-tomorrow. Read the idea, "Findings" and the code they name, `docs/sdlc/requirements.md` if it exists, and for a rewrite
+tomorrow. Read the idea, `findings.md` and the code it names, `docs/sdlc/requirements.md` if it exists, and for a rewrite
 the list of what the app does today.
 
 Write in the person's language, in words they use themselves. At most one page for a feature, two for an app:

@@ -45,7 +45,7 @@ Then create the branch. The feature folder moves to it as it is:
 - Uncommitted changes that are not yours: ask what to do with them. Do not touch them.
 - Branch off the main branch, named the way the repository names branches. If the person is on another branch, ask which
   one to start from.
-- Copy the scout's report into "Findings" of `spec.md` as it is.
+- Copy the scout's report into `findings.md` as it is.
 
 Decide what to advise. In doubt take the lower row:
 
@@ -151,7 +151,7 @@ missing:
   changed; a changelog, only if the repository keeps one.
 
 Do not start a new document for this. Then run the recorded check commands yourself. Only when they are green, apart from what the baseline already had, and no
-criterion failed, set `stage: done` and commit. A `failed` row in "Verification" blocks it: `sdlc:verifier` verifies that row again, or
+criterion failed, set `stage: done` and commit. A `failed` row in `verification.md` blocks it: `sdlc:verifier` verifies that row again, or
 the person accepts it and the row says so. Then tell the person, briefly:
 
 - the branch, and what now works;
