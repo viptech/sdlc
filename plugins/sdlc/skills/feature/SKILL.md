@@ -116,9 +116,9 @@ Order: API contract, backend, clients. Give `sdlc:implementer` up to five relate
 
 If the live run will take more than about half an hour, do step 8 first: the reviewer needs minutes, and every fix made
 after the run repeats part of it. Then announce the run as "Long runs" says and dispatch `sdlc:verifier` with "short" or
-"full". A fix made after that goes back to the reviewer as a diff. Send what failed to
-`sdlc:implementer`, then dispatch the verifier again for only the failed rows and the screens the fix touched. The
-implementer's own check does not replace this.
+"full". Send what failed to `sdlc:implementer`. Every fix made after the run, however small, then goes to the reviewer as a
+diff and to the verifier for only the failed rows and the screens it touched. The implementer's own check does not replace
+this.
 
 If a visible change was made without a mockup, tell the verifier to keep its screenshots. Open them for the person, say that
 changing the look now is normal, and go on without waiting. Delete them after the summary.
@@ -151,7 +151,7 @@ missing:
   changed; a changelog, only if the repository keeps one.
 
 Do not start a new document for this. Then run the recorded check commands yourself. Only when they are green, apart from what the baseline already had, and no
-criterion failed, set `stage: done` and commit. A `failed` row in "Verification" blocks it: that row is verified again, or
+criterion failed, set `stage: done` and commit. A `failed` row in "Verification" blocks it: `sdlc:verifier` verifies that row again, or
 the person accepts it and the row says so. Then tell the person, briefly:
 
 - the branch, and what now works;
